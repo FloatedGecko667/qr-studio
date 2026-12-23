@@ -11,6 +11,7 @@
     "lint": "oxlint src",
     "format": "prettier --write .",
     "test": "vitest run",
+    "scan-sheet": "node scripts/gen-scan-sheet.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
