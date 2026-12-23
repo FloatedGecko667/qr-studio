@@ -15,12 +15,13 @@
   import { t } from './lib/i18n/index.svelte';
   import type { Mode } from './lib/settings';
   import { applyTheme } from './lib/theme';
-  import { clearLaunchParams, launchTarget, type Tab } from './lib/launch';
+  import { clearLaunchParams, launchTarget, TABS as ALL_TABS, type Tab } from './lib/launch';
   import { lazy } from './lib/ui/lazy';
   import { isMac, isTextEntry, shortcutAction, undoAction, type Shortcut } from './lib/ui/keys';
   import { undoTargets } from './lib/undoTargets.svelte';
   import { consumeLaunchedFiles } from './lib/launchFiles.svelte';
   import { stickySidebar } from './lib/ui/stickySidebar';
+  import { keepAcrossUpdate } from './lib/updateDraft';
 
   const TABS: Record<Mode, Tab[]> = {
     qr: ['generate', 'batch', 'scan', 'history'],
@@ -42,6 +43,11 @@
     return s;
   };
   let tab: Tab = $state(launch.tab ?? 'generate');
+  keepAcrossUpdate(
+    'screen',
+    () => ({ tab }),
+    (saved) => (tab = ALL_TABS.find((id) => id === saved.tab) ?? tab),
+  );
   consumeLaunchedFiles(() => (tab = 'batch'));
   let dialogs: Record<DialogName, boolean> = $state({ licenses: false, backup: false, help: false, shortcuts: false });
   let previewEl: HTMLElement | undefined = $state();

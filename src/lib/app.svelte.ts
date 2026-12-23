@@ -9,6 +9,7 @@ import { computeUsage, type Usage } from './usage';
 import { loadJson, saveJson } from './storage/local';
 import { UndoHistory, type Undoable } from './undo';
 import { undoTargets } from './undoTargets.svelte';
+import { keepAcrossUpdate } from './updateDraft';
 import { loadSettings, SETTINGS_KEY, storedSettings, type OutputSettings, type Settings, type StyleSettings, type SymbolSettings } from './settings';
 
 /** Largest binary upload: 16 structured-append symbols of version 40-L. */
@@ -160,3 +161,16 @@ class AppState implements Undoable {
 
 export const app = new AppState();
 undoTargets.qr = app;
+
+keepAcrossUpdate(
+  'qr',
+  () => ({ kind: app.kind, fields: $state.snapshot(app.fields), logo: app.logoDataUrl }),
+  ({ kind, fields, logo }) => {
+    if (typeof kind === 'string' && Object.hasOwn(FORMS, kind)) app.kind = kind as PayloadKind;
+    for (const k of Object.keys(FORMS) as PayloadKind[]) {
+      const stored = (fields as Partial<Record<PayloadKind, Record<string, unknown>>> | undefined)?.[k];
+      if (stored) app.fields[k] = restoreFields(k, stored);
+    }
+    if (typeof logo === 'string' && logo.startsWith('data:image/png;base64,')) app.logoDataUrl = logo;
+  },
+);

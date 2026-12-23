@@ -9,6 +9,8 @@
   import { downloadBlob, zipFiles } from '../lib/export/download';
   import { formatNumber, t } from '../lib/i18n/index.svelte';
   import { fontDataUrl } from '../lib/render/font';
+  import { keepAcrossUpdate } from '../lib/updateDraft';
+  import { onDestroy } from 'svelte';
 
   let { code }: { code: BarcodeState } = $props();
 
@@ -27,6 +29,17 @@
   const parsed = $derived(mode === 'lines' ? itemsFromLines(input, prefix) : itemsFromCsv(input, prefix));
   const items: BatchItem[] = $derived(Array.isArray(parsed) ? parsed : []);
   const sample = $derived(SAMPLE_VALUES[code.settings.type]);
+
+  onDestroy(
+    keepAcrossUpdate(
+      'barcodeBatch',
+      () => ({ mode, input }),
+      (saved) => {
+        if (saved.mode === 'csv') mode = 'csv';
+        if (typeof saved.input === 'string') input = saved.input;
+      },
+    ),
+  );
 
   let csvError = $state('');
 

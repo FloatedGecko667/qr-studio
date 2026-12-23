@@ -11,6 +11,7 @@
   import { downloadBlob, zipFiles } from '../lib/export/download';
   import { formatNumber, t } from '../lib/i18n/index.svelte';
   import { fontDataUrl } from '../lib/render/font';
+  import { keepAcrossUpdate } from '../lib/updateDraft';
 
   let mode = $state<'lines' | 'csv'>('lines');
   let input = $state('');
@@ -49,6 +50,20 @@
     const p = first ? FORMS[first.kind!].build(first.fields!) : null;
     return p && !p.errors.length && p.text ? p.text : '';
   });
+
+  onDestroy(
+    keepAcrossUpdate(
+      'batch',
+      () => ({ mode, input, kind, mapping: $state.snapshot(mapping), filenameColumn }),
+      (saved) => {
+        if (saved.mode === 'csv') mode = 'csv';
+        if (typeof saved.input === 'string') input = saved.input;
+        if (MAPPABLE_KINDS.includes(saved.kind as MappableKind)) kind = saved.kind as MappableKind;
+        if (kind !== 'text' && typeof saved.mapping === 'object') mapping = { ...mapping, ...saved.mapping };
+        if (typeof saved.filenameColumn === typeof filenameColumn) filenameColumn = saved.filenameColumn as typeof filenameColumn;
+      },
+    ),
+  );
 
   let csvError = $state('');
 
