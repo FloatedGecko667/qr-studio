@@ -26,7 +26,7 @@ export const ja = {
   'section.output': '出力',
   'section.preview': 'プレビュー',
   'section.capacity': '容量テーブル',
-  'dock.show': 'プレビューに戻る',
+  'dock.show': 'プレビューを表示',
 
   'kind.url': 'URL',
   'kind.text': 'テキスト',
@@ -42,6 +42,8 @@ export const ja = {
   'kind.gs1': 'GS1',
   'kind.gs1dl': 'GS1 Digital Link',
   'kind.image': "画像",
+  'kind.more': 'その他',
+  'kind.less': '閉じる',
   'field.imageFile': "画像ファイル",
   'field.imageType': "画像ファイル（PNG / JPEG / WebP / GIF / AVIF）を選んでください",
   'field.imageEncoding': "格納方法",

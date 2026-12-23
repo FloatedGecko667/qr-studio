@@ -1,8 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { openApp, openTab, preview } from './helpers.ts';
+import { openApp, openTab, preview, selectKind } from './helpers.ts';
 
-const kind = (page: Page, name: string) => page.getByRole('group', { name: '内容' }).getByRole('button', { name, exact: true }).click();
 
 /** Saves the current QR as PNG and reads it back on the scan tab. */
 async function readBack(page: Page): Promise<void> {
@@ -27,7 +26,7 @@ test('URL: UTM parameters are added to the query and shown', async ({ page }) =>
 
 test('Wi-Fi: WPA3-only networks round-trip as T:SAE', async ({ page }) => {
   await openApp(page);
-  await kind(page, 'Wi-Fi');
+  await selectKind(page, 'Wi-Fi');
   await page.getByLabel('ネットワーク名（SSID）').fill('Home');
   await page.getByLabel('暗号化').selectOption({ label: 'WPA3 のみ（SAE）' });
   await page.getByLabel('パスワード', { exact: true }).fill('secret123');
@@ -38,7 +37,7 @@ test('Wi-Fi: WPA3-only networks round-trip as T:SAE', async ({ page }) => {
 
 test('event: a time zone turns the times into UTC', async ({ page }) => {
   await openApp(page);
-  await kind(page, 'カレンダー');
+  await selectKind(page, 'カレンダー');
   await page.getByLabel('タイトル').fill('Meeting');
   await page.getByLabel('開始').fill('2026-10-05T10:00');
   await page.getByLabel('タイムゾーン').selectOption('Asia/Tokyo');
@@ -48,7 +47,7 @@ test('event: a time zone turns the times into UTC', async ({ page }) => {
 
 test('GS1 Digital Link: builds the URL and shows its data when scanned', async ({ page }) => {
   await openApp(page);
-  await kind(page, 'GS1 Digital Link');
+  await selectKind(page, 'GS1 Digital Link');
   await page.getByLabel(/AI付き文字列/).fill('(01)04912345123459(10)LOT1(17)271231');
   await readBack(page);
   await expect(page.locator('pre')).toHaveText('https://id.gs1.org/01/04912345123459/10/LOT1?17=271231', { timeout: 20_000 });

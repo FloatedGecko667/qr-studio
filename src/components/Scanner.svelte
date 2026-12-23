@@ -271,9 +271,6 @@
   aria-labelledby="scan-heading"
   {@attach fileDrop({ onDragging: (d) => (dragging = d), onFiles: (files) => void scanFiles(files) })}>
   <h2 id="scan-heading">{t('scan.title')}</h2>
-  <p class="muted">{t('scan.hint')}</p>
-  <p class="muted">{t('scan.pasteHint')}</p>
-
   <div class="row">
     {#if stream}
       <button type="button" class="btn" onclick={stop}>{t('scan.stop')}</button>
@@ -299,6 +296,8 @@
     </label>
   </div>
   {#if scanLog.prefs.continuous}<p class="muted">{t('scanLog.continuousHint')}</p>{/if}
+  <p class="muted">{t('scan.hint')}</p>
+  <p class="muted paste-hint">{t('scan.pasteHint')}</p>
 
   {#if stream}
     <CameraControls {camera} onSwitch={switchCamera} onTorch={setTorch} onZoom={setZoom} />
@@ -333,6 +332,12 @@
 <ScanLog />
 
 <style>
+  /* Drag and drop and ⌘V mean nothing on a touch-only device. */
+  @media (hover: none) and (pointer: coarse) {
+    .paste-hint {
+      display: none;
+    }
+  }
   p {
     margin: 0;
   }

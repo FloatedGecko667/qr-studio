@@ -28,7 +28,7 @@ export const zhHant: Record<keyof typeof ja, string> = {
   'section.output': '輸出',
   'section.preview': '預覽',
   'section.capacity': '容量表',
-  'dock.show': '返回預覽',
+  'dock.show': '顯示預覽',
 
   'kind.url': 'URL',
   'kind.text': '文字',
@@ -44,6 +44,8 @@ export const zhHant: Record<keyof typeof ja, string> = {
   'kind.gs1': 'GS1',
   'kind.gs1dl': 'GS1 Digital Link',
   'kind.image': '圖片',
+  'kind.more': '更多',
+  'kind.less': '收合',
   'field.imageFile': '圖片檔案',
   'field.imageType': '選擇圖片（PNG / JPEG / WebP / GIF / AVIF）',
   'field.imageEncoding': '儲存方式',

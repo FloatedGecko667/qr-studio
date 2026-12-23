@@ -5,10 +5,13 @@
   /** The preview card to mirror. Its `.symbol` (first one) and `.status` are copied into the dock. */
   let { anchor }: { anchor: HTMLElement | undefined } = $props();
 
-  // The dock only exists in the single-column layout, where the preview scrolls away.
+  // The dock only exists in the single-column layout, where the preview can be off screen.
   const SINGLE_COLUMN = '(max-width: 860px)';
+  // Phones put the fields first (see App.svelte), so the preview may also be below the fold.
+  const PHONE = '(max-width: 600px)';
 
   let hidden = $state(false);
+  let below = $state(false);
   let narrow = $state(false);
   let thumb = $state('');
   let status = $state('');
@@ -27,10 +30,15 @@
     if (!el || !narrow) return;
     const canvas = el.querySelector('.canvas') ?? el;
     const ribbon = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ribbon-h')) || 0;
-    // Show the dock once the symbol has scrolled up under the ribbon (not when it is below the fold).
+    // Show the dock once the symbol has scrolled up under the ribbon. On phones also while it is
+    // still mostly below the fold.
+    const phone = window.matchMedia(PHONE).matches;
     const io = new IntersectionObserver(
-      ([e]) => (hidden = !e.isIntersecting && e.boundingClientRect.top < ribbon),
-      { rootMargin: `-${Math.round(ribbon)}px 0px 0px 0px` },
+      ([e]) => {
+        below = e.boundingClientRect.top >= ribbon;
+        hidden = below ? phone && e.intersectionRatio < 0.6 : !e.isIntersecting;
+      },
+      { rootMargin: `-${Math.round(ribbon)}px 0px 0px 0px`, threshold: [0, 0.6] },
     );
     io.observe(canvas);
     return () => io.disconnect();
@@ -61,7 +69,7 @@
 </script>
 
 {#if narrow && hidden}
-  <button type="button" class="dock" onclick={reveal} aria-label={t('dock.show')}>
+  <button type="button" class="dock" onclick={reveal}>
     <span class="thumb code-surface" {@attach codeSurface} aria-hidden="true">
       {#if thumb}{@html thumb}{/if}
     </span>
@@ -69,7 +77,8 @@
       <span class="title">{t('section.preview')}{#if count > 1}&nbsp;×{count}{/if}</span>
       <span class="status">{status}</span>
     </span>
-    <svg class="up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l-7 7 1.4 1.4L12 8.8l5.6 5.6L19 13z" fill="currentColor" /></svg>
+    <span class="sr-only">{t('dock.show')}</span>
+    <svg class={['up', { flip: below }]} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l-7 7 1.4 1.4L12 8.8l5.6 5.6L19 13z" fill="currentColor" /></svg>
   </button>
 {/if}
 
@@ -139,5 +148,8 @@
     width: 22px;
     height: 22px;
     color: var(--text-2);
+  }
+  .up.flip {
+    transform: rotate(180deg);
   }
 </style>

@@ -25,3 +25,11 @@ export async function openTab(page: Page, name: '生成' | '一括生成' | '読
 }
 
 export const preview = (page: Page) => page.getByRole('region', { name: 'プレビュー' });
+
+/** Picks a content kind; the less common ones are behind "More". */
+export async function selectKind(page: Page, name: string): Promise<void> {
+  const group = page.getByRole('group', { name: '内容' });
+  const button = group.getByRole('button', { name, exact: true });
+  if (!(await button.isVisible())) await group.getByRole('button', { name: 'その他' }).click();
+  await button.click();
+}
