@@ -23,8 +23,12 @@
 
   // Thumbnails: one small sample code drawn in each template's style.
   const SAMPLE = encode(prepareText('QR').units, { type: 'model2', ecLevel: 'L', version: 1, mask: 'auto' }).symbols[0];
+  // Shown as images: inline <text> ("SCAN ME") would count as the button's visible label and not match its name.
   const thumbs: Record<string, string> = Object.fromEntries(
-    DESIGN_TEMPLATES.map((d) => [d.id, renderSvg(SAMPLE, renderStyle({ ...DEFAULT_STYLE, ...d.style, quietZone: 1 }, null, null)).svg]),
+    DESIGN_TEMPLATES.map((d) => {
+      const { svg } = renderSvg(SAMPLE, renderStyle({ ...DEFAULT_STYLE, ...d.style, quietZone: 1 }, null, null));
+      return [d.id, `data:image/svg+xml,${encodeURIComponent(svg)}`];
+    }),
   );
 
   function applyDesign(d: DesignTemplate) {
@@ -121,8 +125,7 @@
   <div class="templates" role="group" aria-label={t('design.templates')}>
     {#each DESIGN_TEMPLATES as d (d.id)}
       <button type="button" class="tpl" onclick={() => applyDesign(d)} aria-label={t('design.apply', { name: t(`design.tpl.${d.id}`) })}>
-        <!-- Rendered by renderSvg from a fixed sample and a built-in style. -->
-        <span class="tpl-img" aria-hidden="true">{@html thumbs[d.id]}</span>
+        <img class="tpl-img" src={thumbs[d.id]} alt="" />
         <span class="tpl-name">{t(`design.tpl.${d.id}`)}</span>
       </button>
     {/each}
@@ -334,10 +337,6 @@
   }
   .tpl-img {
     width: 52px;
-    line-height: 0;
-  }
-  .tpl-img :global(svg) {
-    width: 100%;
     height: auto;
   }
   .tpl-name {
