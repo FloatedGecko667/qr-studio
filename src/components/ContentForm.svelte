@@ -9,6 +9,11 @@
   import TemplatePicker from './TemplatePicker.svelte';
   import { TEMPLATE_KINDS_EXCLUDED } from '../lib/storage/templates';
 
+  /** Shown up front; the others sit behind "More". The selected kind is always shown. */
+  const COMMON_KINDS = new Set(['url', 'text', 'wifi', 'vcard', 'email', 'tel']);
+  let allKinds = $state(false);
+  const shownKinds = $derived(allKinds ? PAYLOAD_KINDS : PAYLOAD_KINDS.filter((k) => COMMON_KINDS.has(k) || k === app.kind));
+
   const form = $derived(FORMS[app.kind]);
   const values = $derived(app.fields[app.kind]);
   const ungrouped = $derived(form.fields.filter((f) => !f.group));
@@ -48,13 +53,16 @@
 <section class="card stack" aria-labelledby="content-heading">
   <h2 id="content-heading">{t('section.content')}</h2>
   <div class="kinds" role="group" aria-label={t('section.content')}>
-    {#each PAYLOAD_KINDS as kind (kind)}
+    {#each shownKinds as kind (kind)}
       <button
         type="button"
         aria-pressed={app.kind === kind}
         class={{ active: app.kind === kind }}
         onclick={() => (app.kind = kind)}>{t(`kind.${kind}`)}</button>
     {/each}
+    <button type="button" class="more" aria-expanded={allKinds} onclick={() => (allKinds = !allKinds)}>
+      {t(allKinds ? 'kind.less' : 'kind.more')}
+    </button>
   </div>
 
   {#if !TEMPLATE_KINDS_EXCLUDED.has(app.kind)}<TemplatePicker />{/if}
@@ -162,6 +170,10 @@
     min-height: 32px;
     cursor: pointer;
     font-size: 13px;
+  }
+  .kinds button.more {
+    border-style: dashed;
+    color: var(--text-2);
   }
   .kinds button.active {
     background: var(--accent);

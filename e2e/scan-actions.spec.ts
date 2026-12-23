@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { openApp, openTab, preview } from './helpers.ts';
+import { openApp, openTab, preview, selectKind } from './helpers.ts';
 
 /** Saves the current QR as PNG, then reads it back on the scan tab. */
 async function generateAndScan(page: Page) {
@@ -13,14 +13,13 @@ async function generateAndScan(page: Page) {
   await expect(page.locator('pre')).toBeVisible({ timeout: 20_000 });
 }
 
-const kind = (page: Page, name: string) => page.getByRole('group', { name: '内容' }).getByRole('button', { name, exact: true });
 const actions = (page: Page) => page.getByRole('region', { name: /Wi-Fi|連絡先|予定|電話番号/ });
 
 test('Wi-Fi: shows the network and copies the password', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openApp(page);
-  await kind(page, 'Wi-Fi').click();
+  await selectKind(page, 'Wi-Fi');
   await page.getByLabel('ネットワーク名（SSID）').fill('Office;5G');
   await page.getByLabel('パスワード', { exact: true }).fill('s3cret:pw');
   await generateAndScan(page);
@@ -34,7 +33,7 @@ test('Wi-Fi: shows the network and copies the password', async ({ page, context,
 
 test('vCard: saves a .vcf and links the phone number', async ({ page }) => {
   await openApp(page);
-  await kind(page, 'vCard').click();
+  await selectKind(page, 'vCard');
   await page.getByLabel('姓', { exact: true }).fill('山田');
   await page.getByLabel('名', { exact: true }).fill('太郎');
   await page.getByLabel('電話番号').fill('090-1234-5678');
@@ -58,7 +57,7 @@ test('vCard: saves a .vcf and links the phone number', async ({ page }) => {
 
 test('event: saves a complete .ics file', async ({ page }) => {
   await openApp(page);
-  await kind(page, 'カレンダー').click();
+  await selectKind(page, 'カレンダー');
   await page.getByLabel('タイトル').fill('定例会議');
   await page.getByLabel('開始').fill('2026-10-01T10:00');
   await generateAndScan(page);
@@ -75,7 +74,7 @@ test('event: saves a complete .ics file', async ({ page }) => {
 
 test('phone: offers a call link built from the validated number', async ({ page }) => {
   await openApp(page);
-  await kind(page, '電話').click();
+  await selectKind(page, '電話');
   await page.getByLabel('電話番号').fill('+81-3-1234-5678');
   await generateAndScan(page);
   await expect(actions(page).getByRole('link', { name: '電話をかける' })).toHaveAttribute('href', 'tel:+81312345678');

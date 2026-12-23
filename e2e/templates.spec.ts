@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openApp } from './helpers.ts';
+import { openApp, selectKind } from './helpers.ts';
 
 const panel = (page: Page) => page.locator('details.templates');
 
@@ -53,6 +53,6 @@ test('templates are offered per input kind and not for images', async ({ page })
   await openApp(page);
   await page.getByRole('group', { name: '内容' }).getByRole('button', { name: 'テキスト', exact: true }).click();
   await expect(panel(page)).toBeVisible();
-  await page.getByRole('group', { name: '内容' }).getByRole('button', { name: '画像', exact: true }).click();
+  await selectKind(page, '画像');
   await expect(panel(page)).toHaveCount(0);
 });

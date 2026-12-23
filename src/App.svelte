@@ -119,7 +119,7 @@
 
 <Ribbon {mode} {tab} {tabs} onMode={setMode} onTab={(id) => (tab = id)} onBackup={() => (dialogs.backup = true)} />
 
-<main>
+<main class={{ docked: tab === 'generate' }}>
   <p class="trust">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z" /></svg>
     {t('app.trust')}
@@ -301,6 +301,17 @@
     }
     .preview-slot {
       position: static;
+    }
+  }
+  /* Phones: the fields come first so typing is possible without scrolling. PreviewDock keeps a
+     compact copy of the code in the space reserved above them. */
+  @media (max-width: 600px) {
+    main.docked {
+      padding-top: 80px;
+    }
+    .layout,
+    .layout.with-capacity {
+      grid-template-areas: 'inputs' 'preview' 'capacity';
     }
   }
 </style>

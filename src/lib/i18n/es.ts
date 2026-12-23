@@ -28,7 +28,7 @@ export const es: Record<keyof typeof ja, string> = {
   'section.output': 'Salida',
   'section.preview': 'Vista previa',
   'section.capacity': 'Tabla de capacidad',
-  'dock.show': 'Volver a la vista previa',
+  'dock.show': 'Ver la vista previa',
 
   'kind.url': 'URL',
   'kind.text': 'Texto',
@@ -44,6 +44,8 @@ export const es: Record<keyof typeof ja, string> = {
   'kind.gs1': 'GS1',
   'kind.gs1dl': 'GS1 Digital Link',
   'kind.image': 'Imagen',
+  'kind.more': 'Más',
+  'kind.less': 'Menos',
   'field.imageFile': 'Archivo de imagen',
   'field.imageType': 'Elige una imagen (PNG / JPEG / WebP / GIF / AVIF)',
   'field.imageEncoding': 'Almacenamiento',

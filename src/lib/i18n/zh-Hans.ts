@@ -28,7 +28,7 @@ export const zhHans: Record<keyof typeof ja, string> = {
   'section.output': '输出',
   'section.preview': '预览',
   'section.capacity': '容量表',
-  'dock.show': '返回预览',
+  'dock.show': '显示预览',
 
   'kind.url': 'URL',
   'kind.text': '文本',
@@ -44,6 +44,8 @@ export const zhHans: Record<keyof typeof ja, string> = {
   'kind.gs1': 'GS1',
   'kind.gs1dl': 'GS1 Digital Link',
   'kind.image': '图片',
+  'kind.more': '更多',
+  'kind.less': '收起',
   'field.imageFile': '图片文件',
   'field.imageType': '选择图片（PNG / JPEG / WebP / GIF / AVIF）',
   'field.imageEncoding': '存储方式',

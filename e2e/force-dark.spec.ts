@@ -80,7 +80,7 @@ test('the preview dock thumbnail keeps its colours on phones', async ({ page }) 
   await page.setViewportSize({ width: 412, height: 860 });
   await openLight(page);
   await page.mouse.wheel(0, 1600);
-  const thumb = page.getByRole('button', { name: 'プレビューに戻る' }).locator('.thumb');
+  const thumb = page.getByRole('button', { name: 'プレビューを表示' }).locator('.thumb');
   await expect(thumb.locator('canvas')).toBeVisible();
   const t = await tones(page, thumb);
   // Scaling to 56px turns module edges grey (dark share 0.17 on macOS); a lightened symbol has almost none.
