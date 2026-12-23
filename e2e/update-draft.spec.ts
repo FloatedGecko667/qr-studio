@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openApp } from './helpers';
+import { openApp } from './helpers.ts';
 
 const draft = (page: Page) => page.evaluate(() => sessionStorage.getItem('qr-studio:update-draft'));
 /** What an update does: a new worker takes over and the page reloads itself. */
