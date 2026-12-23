@@ -46,7 +46,8 @@ test('vCard: saves a .vcf and links the phone number', async ({ page }) => {
   const download = page.waitForEvent('download');
   await region.getByRole('button', { name: '連絡先を保存（.vcf）' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('太郎 山田.vcf');
+  // WebKit on Linux replaces the space in the suggested name.
+  expect(file.suggestedFilename()).toMatch(/^太郎[ _]山田\.vcf$/);
   const vcf = await readFile((await file.path())!, 'utf8');
   expect(vcf).toMatch(/^BEGIN:VCARD\r\nVERSION:3\.0\r\n/);
   expect(vcf).toContain('TEL:090-1234-5678\r\n');

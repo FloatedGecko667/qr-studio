@@ -62,7 +62,7 @@ test.describe('screens', () => {
   test('barcode', async ({ page }) => {
     await open(page);
     await page.getByRole('group', { name: 'Code type' }).getByRole('button', { name: 'Barcode' }).click();
-    await expect(card(page).getByRole('img')).toBeVisible();
+    await expect(card(page).getByRole('img').first()).toBeVisible();
     await expect(page).toHaveScreenshot('barcode.png');
   });
 

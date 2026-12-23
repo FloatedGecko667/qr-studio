@@ -4,6 +4,10 @@ import { openApp, preview, switchMode } from './helpers.ts';
 // Runs only in the "force-dark" project: Chromium with Auto Dark Mode for Web Contents.
 // With the "system" theme the browser reports a dark preference and the app's own dark theme
 // applies, so nothing is force-darkened. Force-dark only kicks in when the light theme is chosen.
+//
+// codeSurface paints codes to a canvas because force-dark in older Chromium lightens the dark
+// shapes of a small inline SVG (even inside `color-scheme: only light`) but leaves canvas pixels
+// alone. Chromium 161 no longer does, so these tests cannot show the difference any more.
 
 async function openLight(page: Page): Promise<void> {
   await openApp(page);
@@ -79,24 +83,7 @@ test('the preview dock thumbnail keeps its colours on phones', async ({ page }) 
   const thumb = page.getByRole('button', { name: 'プレビューに戻る' }).locator('.thumb');
   await expect(thumb.locator('canvas')).toBeVisible();
   const t = await tones(page, thumb);
-  expect(t.dark).toBeGreaterThan(0.2);
+  // Scaling to 56px turns module edges grey (dark share 0.17 on macOS); a lightened symbol has almost none.
+  expect(t.dark).toBeGreaterThan(0.12);
   expect(t.light).toBeGreaterThan(0.2);
-});
-
-// Why codeSurface paints to a canvas: force-dark's heuristics can lighten the dark shapes of a
-// small inline SVG (even inside a `color-scheme: only light` element) but leave canvas pixels alone.
-test('force-dark spares canvas pixels but not inline SVG shapes', async ({ page }) => {
-  // The heuristic treats small SVGs (icon-sized, like the 56px preview dock thumbnail) as foreground.
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2" width="40" height="40" shape-rendering="crispEdges">' +
-    '<rect width="2" height="2" fill="#fff"/><rect width="1" height="1" fill="#000"/></svg>';
-  await page.setContent(
-    `<!doctype html><html><head><style>:root{color-scheme:light}body{background:#fff;margin:0;line-height:0}</style></head>` +
-      `<body><div id="svg" style="color-scheme:only light;width:40px">${svg}</div><canvas id="canvas" width="40" height="40"></canvas>` +
-      `<script>const x=document.getElementById('canvas').getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,40,40);x.fillStyle='#000';x.fillRect(0,0,20,20);</script></body></html>`,
-  );
-  const inline = await tones(page, page.locator('#svg'));
-  const painted = await tones(page, page.locator('#canvas'));
-  expect(inline.dark).toBeLessThan(0.05);
-  expect(painted.dark).toBeGreaterThan(0.2);
 });

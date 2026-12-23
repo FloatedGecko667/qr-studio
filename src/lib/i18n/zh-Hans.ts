@@ -351,6 +351,7 @@ export const zhHans: Record<keyof typeof ja, string> = {
   'batch.filenameColumn': '文件名',
   'batch.firstItem': '第一个码的内容：',
   'batch.rowErrors': '{count} 行有问题（生成时会跳过）',
+  'batch.unknownValue': '{field}不支持值“{value}”',
 
   'tab.scan': '扫描',
   'scan.title': '扫描',

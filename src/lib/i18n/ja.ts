@@ -349,6 +349,7 @@ export const ja = {
   'batch.filenameColumn': 'ファイル名',
   'batch.firstItem': '1件目のコードの内容：',
   'batch.rowErrors': '{count} 行に問題があります（生成時には飛ばします）',
+  'batch.unknownValue': '{field}の値「{value}」には対応していません',
 
   'tab.scan': "読取",
   'scan.title': "読取",

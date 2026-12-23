@@ -1,16 +1,20 @@
 <script lang="ts">
   import { app } from '../lib/app.svelte';
-  import { BARCODE_LABELS, barsWidth, HAS_ADDON } from '../lib/barcode';
+  import { BARCODE_LABELS, barsWidth } from '../lib/barcode';
   import { codeSurface } from '../lib/ui/codeSurface';
   import { renderBarcodeSvg } from '../lib/barcode/render';
-  import { BARCODE_LIMITS, barcodeSize, moduleSize, type BarcodeOutput } from '../lib/barcode/settings';
+  import { BARCODE_LIMITS, barcodeSize, type BarcodeOutput } from '../lib/barcode/settings';
   import type { BarcodeState } from '../lib/barcode/state.svelte';
   import { exportSized, extensionFor } from '../lib/compose';
-  import { canShareFiles, copyImage, copyText, downloadBlob, sanitizeFilename, shareFiles } from '../lib/export/download';
+  import { canShareFiles, copyImage, copyText, downloadBlob, sanitizeFilename } from '../lib/export/download';
+  import { createSharer } from '../lib/export/sharer';
   import { addHistory, newId } from '../lib/storage/records';
   import { formatNumber, t } from '../lib/i18n/index.svelte';
   import { fontDataUrl } from '../lib/render/font';
   import { MAX_CANVAS_PIXELS, canvasToBlob, svgToCanvas } from '../lib/render/raster';
+  import { Flash } from '../lib/ui/flash.svelte';
+  import BarcodeOutputOptions from './BarcodeOutputOptions.svelte';
+  import VerifyPanel, { type VerifyState } from './VerifyPanel.svelte';
 
   let { code }: { code: BarcodeState } = $props();
 
@@ -32,26 +36,13 @@
   });
   /** Printing in pixels means 96 dpi; the simple view prints at the mm size instead. */
   const printOut = $derived(simple ? { ...code.settings.output, unit: 'mm' as const } : out);
-  const mod = $derived(moduleSize(out, kind));
   const size = $derived(svg ? barcodeSize(svg, out, kind) : null);
   const tooLarge = $derived(!!size && out.format !== 'svg' && size.pxWidth * size.pxHeight > MAX_CANVAS_PIXELS);
   const readable = $derived(res.ok && res.symbol.expected.length > 0);
-  const RETAIL_X = [0.264, 0.66];
-  /** Japan Post: 8–11.5 pt, i.e. bar width 0.48–0.69 mm (0.6 mm at 10 pt). */
-  const POSTAL_X = [0.48, 0.69];
 
-  let notice = $state('');
-  let noticeKind: 'ok' | 'warn' | 'error' = $state('ok');
-  let verify: { state: 'idle' | 'running' | 'ok' | 'mismatch' | 'fail' | 'error'; format?: string; key?: string } = $state({ state: 'idle' });
+  const flash = new Flash();
+  let verify: VerifyState = $state({ state: 'idle' });
   const verifyKey = $derived(svg?.svg ?? '');
-
-  function flash(msg: string, kind: typeof noticeKind = 'ok') {
-    notice = msg;
-    noticeKind = kind;
-    setTimeout(() => {
-      if (notice === msg) notice = '';
-    }, 2500);
-  }
 
   /** Output SVG with the font embedded so it renders the same everywhere. */
   async function exportSvg() {
@@ -64,7 +55,7 @@
     try {
       await action();
     } catch (e) {
-      flash(e instanceof RangeError ? t('output.tooLarge') : t('verify.error'), 'error');
+      flash.show(e instanceof RangeError ? t('output.tooLarge') : t('verify.error'), 'error');
     }
   }
 
@@ -90,8 +81,6 @@
 
   const shareable = canShareFiles();
   const shareKey = $derived(`${verifyKey}|${JSON.stringify(out)}`);
-  // Kept so a second tap can share at once when the first one outlived the tap's permission.
-  let prepared: { key: string; files: File[] } | null = null;
 
   async function outputFile(format: BarcodeOutput['format']): Promise<File[]> {
     const r = await exportSvg();
@@ -101,20 +90,13 @@
     return [new File([blob], `${baseName()}.${extensionFor(o)}`, { type: blob.type })];
   }
 
+  const shareOutput = createSharer<BarcodeOutput['format']>(outputFile);
+
   const share = () =>
     run(async () => {
-      const key = shareKey;
-      let files = prepared?.key === key ? prepared.files : await outputFile(out.format);
-      if (!files.length) return;
-      let outcome = await shareFiles(files);
-      // Messaging apps often take only images: fall back to PNG for SVG / PDF.
-      if (outcome === 'unsupported' && out.format !== 'png') {
-        files = await outputFile('png');
-        outcome = await shareFiles(files);
-      }
-      prepared = { key, files };
-      if (outcome === 'retry') flash(t('output.shareRetry'), 'warn');
-      else if (outcome === 'unsupported') flash(t('output.shareFailed'), 'error');
+      const outcome = await shareOutput(shareKey, out.format);
+      if (outcome === 'retry') flash.show(t('output.shareRetry'), 'warn');
+      else if (outcome === 'unsupported') flash.show(t('output.shareFailed'), 'error');
     });
 
   const copy = () =>
@@ -124,9 +106,9 @@
       const s = barcodeSize(r, out, kind);
       try {
         await copyImage(await canvasToBlob(await svgToCanvas(r.svg, s.pxWidth, s.pxHeight), 'png'));
-        flash(t('output.copied'));
+        flash.show(t('output.copied'));
       } catch {
-        flash(t('output.copyFailed'), 'error');
+        flash.show(t('output.copyFailed'), 'error');
       }
     });
 
@@ -135,9 +117,9 @@
       if (!res.ok) return;
       try {
         await copyText(res.symbol.expected[0] ?? res.symbol.hrt);
-        flash(t('output.copied'));
+        flash.show(t('output.copied'));
       } catch {
-        flash(t('output.copyFailed'), 'error');
+        flash.show(t('output.copyFailed'), 'error');
       }
     });
 
@@ -154,7 +136,7 @@
         logoDataUrl: null,
         summary: code.value.slice(0, 120),
       });
-      flash(t('output.saved'));
+      flash.show(t('output.saved'));
     });
 
   const runVerify = () =>
@@ -184,12 +166,6 @@
         verify = { state: 'error', key };
       }
     });
-
-  function setOut<K extends keyof BarcodeOutput>(key: K, value: BarcodeOutput[K]) {
-    code.updateOutput({ [key]: value } as Partial<BarcodeOutput>);
-  }
-
-  const mm = (v: number) => (Math.round(v * 100) / 100).toFixed(2);
 </script>
 
 <section class="card stack preview" aria-labelledby="barcode-preview-heading">
@@ -225,86 +201,7 @@
     {#if simple}
       {#if size}<p class="muted">{t('output.simpleNote', { w: formatNumber(size.pxWidth), h: formatNumber(size.pxHeight) })}</p>{/if}
     {:else}
-    <h3>{t('section.output')}</h3>
-    <div class="grid2">
-      <div class="field">
-        <span class="label" id="bc-unit-label">{t('output.unit')}</span>
-        <div class="segmented" role="group" aria-labelledby="bc-unit-label">
-          <button type="button" aria-pressed={out.unit === 'px'} onclick={() => setOut('unit', 'px')}>px</button>
-          <button type="button" aria-pressed={out.unit === 'mm'} onclick={() => setOut('unit', 'mm')}>mm</button>
-        </div>
-      </div>
-      <label class="field">
-        <span>{t('output.format')}</span>
-        <select value={out.format} onchange={(e) => setOut('format', e.currentTarget.value as BarcodeOutput['format'])}>
-          <option value="png">PNG</option>
-          <option value="svg">SVG</option>
-          <option value="jpeg">JPEG</option>
-          <option value="webp">WebP</option>
-          <option value="pdf">PDF</option>
-          <option value="eps">EPS</option>
-        </select>
-      </label>
-      {#if out.unit === 'px'}
-        <label class="field">
-          <span>{t(kind === 'matrix' ? 'barcode.output.matrixModulePx' : 'barcode.output.modulePx')}</span>
-          <input
-            type="number"
-            min={BARCODE_LIMITS.modulePx[0]}
-            max={kind === 'matrix' ? BARCODE_LIMITS.matrixModulePx[1] : BARCODE_LIMITS.modulePx[1]}
-            value={mod.px}
-            onchange={(e) => setOut(kind === 'matrix' ? 'matrixModulePx' : 'modulePx', Number(e.currentTarget.value))} />
-        </label>
-      {:else}
-        <label class="field">
-          <span>{t(kind === 'matrix' ? 'barcode.output.matrixModuleMm' : 'barcode.output.moduleMm')}</span>
-          <input
-            type="number"
-            min={BARCODE_LIMITS.moduleMm[0]}
-            max={BARCODE_LIMITS.moduleMm[1]}
-            step="0.001"
-            value={mod.mm}
-            onchange={(e) => setOut(kind === 'matrix' ? 'matrixModuleMm' : 'moduleMm', Number(e.currentTarget.value))} />
-        </label>
-        <label class="field">
-          <span>{t('output.dpi')}</span>
-          <input
-            type="number"
-            min={BARCODE_LIMITS.dpi[0]}
-            max={BARCODE_LIMITS.dpi[1]}
-            value={out.dpi}
-            onchange={(e) => setOut('dpi', Number(e.currentTarget.value))} />
-        </label>
-      {/if}
-      {#if out.format === 'jpeg' || out.format === 'webp'}
-        <label class="field">
-          <span>{t('output.quality')}: {Math.round(out.quality * 100)}</span>
-          <input type="range" min="0.5" max="1" step="0.01" value={out.quality} oninput={(e) => setOut('quality', Number(e.currentTarget.value))} />
-        </label>
-      {/if}
-    </div>
-
-    {#if out.format === 'pdf'}<p class="muted">{t(out.unit === 'mm' ? 'output.pdfNote' : 'output.pdfNotePx')}</p>{/if}
-    {#if out.format === 'eps'}<p class="muted">{t('output.epsNote')}</p>{/if}
-    {#if size && svg}
-      <p class="muted">
-        {t('output.size', { w: formatNumber(size.pxWidth), h: formatNumber(size.pxHeight) })}
-        {#if out.unit === 'mm'}· {t('barcode.output.physical', { w: mm(svg.widthUnits * mod.mm), h: mm(svg.heightUnits * mod.mm) })}{/if}
-      </p>
-      {#if size.rasterModuleMm !== null && out.format !== 'svg'}
-        <p class="muted">{t('barcode.output.dots', { dots: size.dotsPerModule, mm: size.rasterModuleMm.toFixed(3) })}</p>
-        {#if Math.abs(size.rasterModuleMm - mod.mm) > 0.0005}
-          <p class="msg warn">{t('barcode.output.dotsAdjusted', { mm: size.rasterModuleMm.toFixed(3) })}</p>
-        {/if}
-      {/if}
-      {#if out.unit === 'mm' && (HAS_ADDON.has(type) || type === 'bookjan') && (mod.mm < RETAIL_X[0] || mod.mm > RETAIL_X[1])}
-        <p class="msg warn">{t('barcode.output.retailRange')}</p>
-      {:else if out.unit === 'mm' && type === 'japanpost' && (mod.mm < POSTAL_X[0] || mod.mm > POSTAL_X[1])}
-        <p class="msg warn">{t('barcode.output.postalRange')}</p>
-      {/if}
-      {#if tooLarge}<p class="msg error">{t('output.tooLarge')}</p>{/if}
-    {/if}
-    {#if out.unit === 'px'}<p class="muted">{t('output.printPx')}</p>{/if}
+      <BarcodeOutputOptions {code} {out} {kind} {svg} {size} {tooLarge} />
     {/if}
 
     <div class="row" class:big={simple}>
@@ -317,33 +214,17 @@
         <button type="button" class="btn" disabled={!svg} onclick={saveHistory}>{t('output.saveHistory')}</button>
       {/if}
     </div>
-    {#if notice}<p class="msg {noticeKind}" role="status">{notice}</p>{/if}
+    {#if flash.message}<p class="msg {flash.kind}" role="status">{flash.message}</p>{/if}
   </div>
 
   {#if !simple}
-  <div class="stack">
-    <div class="row">
-      <h3>{t('verify.title')}</h3>
-      <button type="button" class="btn small" disabled={!svg || !readable || verify.state === 'running'} onclick={runVerify}>
-        {verify.state === 'running' ? t('verify.running') : t('verify.run')}
-      </button>
-    </div>
-    <div role="status" aria-live="polite">
-      {#if svg && !readable}
-        <p class="muted">{t('barcode.verify.unsupported')}</p>
-      {:else if verify.state !== 'idle' && verify.state !== 'running' && verify.key !== verifyKey}
-        <p class="muted">{t('verify.stale')}</p>
-      {:else if verify.state === 'ok'}
-        <p class="msg ok">{t('verify.ok', { format: verify.format ?? '' })}</p>
-      {:else if verify.state === 'mismatch'}
-        <p class="msg warn">{t('verify.mismatch')}</p>
-      {:else if verify.state === 'fail'}
-        <p class="msg error">{t('barcode.verify.fail')}</p>
-      {:else if verify.state === 'error'}
-        <p class="msg error">{t('verify.error')}</p>
-      {/if}
-    </div>
-  </div>
+    <VerifyPanel
+      {verify}
+      currentKey={verifyKey}
+      disabled={!svg || !readable}
+      failText={t('barcode.verify.fail')}
+      unsupportedText={svg && !readable ? t('barcode.verify.unsupported') : undefined}
+      onRun={runVerify} />
   {/if}
 </section>
 

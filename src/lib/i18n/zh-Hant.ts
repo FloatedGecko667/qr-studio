@@ -351,6 +351,7 @@ export const zhHant: Record<keyof typeof ja, string> = {
   'batch.filenameColumn': '檔名',
   'batch.firstItem': '第一個碼的內容：',
   'batch.rowErrors': '{count} 列有問題（產生時會略過）',
+  'batch.unknownValue': '{field}不支援值「{value}」',
 
   'tab.scan': '掃描',
   'scan.title': '掃描',

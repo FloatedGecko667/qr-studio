@@ -43,4 +43,22 @@ test('rows the form rejects are listed before generating', async ({ page }) => {
   const mapping = page.getByRole('group', { name: '列の割り当て' });
   await mapping.getByRole('combobox', { name: '経度', exact: true }).selectOption({ label: 'lat' });
   await expect(mapping.getByRole('combobox', { name: '経度', exact: true })).toHaveValue('0');
+  // The preview and the row errors follow the new choice.
+  await expect(mapping.locator('pre')).toHaveText('geo:35.68,35.68?q=Tokyo');
+});
+
+test('a row with an unsupported select value is reported and not generated', async ({ page }) => {
+  await openApp(page);
+  await openTab(page, '一括生成');
+  await page.getByRole('group', { name: '入力形式' }).getByRole('button', { name: 'CSV' }).click();
+  await page.getByLabel('入力の種類').selectOption('wifi');
+  await page.getByLabel('入力', { exact: true }).fill('ssid,auth,filename\nBad,WPA9,bad\nGood,open,good');
+  const error = page.getByText('2行目: 暗号化の値「WPA9」には対応していません');
+  await expect(error).toBeVisible();
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'ZIPを生成' }).click();
+  const zip = unzipSync(await readFile((await (await download).path())!));
+  expect(Object.keys(zip)).toEqual(['good.png']);
+  await expect(page.getByText('1件を生成しました（失敗 1 件）')).toBeVisible();
 });

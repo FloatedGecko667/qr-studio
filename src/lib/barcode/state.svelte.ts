@@ -1,6 +1,7 @@
 import { loadJson, saveJson } from '../storage/local';
 import { UndoHistory, type Undoable } from '../undo';
 import { undoTargets } from '../undoTargets.svelte';
+import { keepAcrossUpdate } from '../updateDraft';
 import { BARCODE_LABELS, encodeBarcode, IS_MATRIX, maxValueLength, SAMPLE_VALUES, type BarcodeOptions, type BarcodeType, type EncodeResult } from './index';
 import type { BarcodeStyle } from './render';
 import {
@@ -143,3 +144,13 @@ export const matrixCode = new BarcodeState(
 );
 undoTargets.barcode = barcode;
 undoTargets.datamatrix = matrixCode;
+
+for (const [name, code] of [['barcode', barcode], ['datamatrix', matrixCode]] as const) {
+  keepAcrossUpdate(
+    name,
+    () => ({ value: code.value }),
+    ({ value }) => {
+      if (typeof value === 'string') code.value = value.slice(0, maxValueLength(code.settings.type));
+    },
+  );
+}

@@ -361,6 +361,7 @@ export const de: Record<keyof typeof ja, string> = {
   'batch.filenameColumn': 'Dateiname',
   'batch.firstItem': 'Inhalt des ersten Codes:',
   'batch.rowErrors': '{count} Zeilen haben Fehler (sie werden beim Erstellen übersprungen)',
+  'batch.unknownValue': 'Nicht unterstützter Wert „{value}“ für {field}',
 
   'tab.scan': 'Scannen',
   'scan.title': 'Scannen',

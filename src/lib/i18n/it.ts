@@ -360,6 +360,7 @@ export const it: Record<keyof typeof ja, string> = {
   'batch.filenameColumn': 'Nome file',
   'batch.firstItem': 'Contenuto del primo codice:',
   'batch.rowErrors': '{count} righe hanno problemi (verranno saltate durante la generazione)',
+  'batch.unknownValue': 'Valore «{value}» non supportato per {field}',
 
   'tab.scan': 'Scansiona',
   'scan.title': 'Scansiona',
