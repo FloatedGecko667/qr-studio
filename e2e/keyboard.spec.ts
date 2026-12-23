@@ -46,3 +46,14 @@ test('the footer link opens the shortcut list', async ({ page }) => {
   await page.getByRole('button', { name: 'キーボードショートカット' }).click();
   await expect(page.getByRole('dialog', { name: 'キーボードショートカット' })).toBeVisible();
 });
+
+test('shortcuts do not act behind an open dialog', async ({ page }) => {
+  await openApp(page);
+  await page.getByRole('button', { name: 'キーボードショートカット' }).click();
+  const dialog = page.getByRole('dialog', { name: 'キーボードショートカット' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Alt+Shift+KeyB');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('group', { name: 'コードの種類' }).getByRole('button', { name: 'QRコード' })).toHaveAttribute('aria-pressed', 'true');
+});

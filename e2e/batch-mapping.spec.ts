@@ -43,4 +43,6 @@ test('rows the form rejects are listed before generating', async ({ page }) => {
   const mapping = page.getByRole('group', { name: '列の割り当て' });
   await mapping.getByRole('combobox', { name: '経度', exact: true }).selectOption({ label: 'lat' });
   await expect(mapping.getByRole('combobox', { name: '経度', exact: true })).toHaveValue('0');
+  // The preview and the row errors follow the new choice.
+  await expect(mapping.locator('pre')).toHaveText('geo:35.68,35.68?q=Tokyo');
 });

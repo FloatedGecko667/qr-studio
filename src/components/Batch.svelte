@@ -185,7 +185,7 @@
         {#each mappableFields(kind) as f (f.key)}
           <label class="field">
             <span>{fieldLabel(f)}</span>
-            <select bind:value={mapping[f.key]}>
+            <select bind:value={() => mapping[f.key], (i) => (mapping = { ...mapping, [f.key]: i })}>
               <option value={-1}>{t('batch.columnNone')}</option>
               {#each header as h, i (i)}<option value={i}>{h || t('batch.columnN', { n: i + 1 })}</option>{/each}
             </select>

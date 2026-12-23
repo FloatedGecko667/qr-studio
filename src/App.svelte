@@ -62,7 +62,8 @@
       settingsOpen = false;
       settingsEl?.querySelector('summary')?.focus();
     }
-    if (e.defaultPrevented) return;
+    // A modal dialog owns the keyboard: nothing behind it may change.
+    if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
     const typing = isTextEntry(document.activeElement);
     const shortcut = shortcutAction(e, mac, typing);
     if (shortcut && runShortcut(shortcut)) {
