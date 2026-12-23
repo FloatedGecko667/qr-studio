@@ -47,12 +47,10 @@ export function stickySidebar(node: HTMLElement) {
   top = Number.POSITIVE_INFINITY;
   measure();
 
-  return {
-    destroy() {
-      resize.disconnect();
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', measure);
-      node.style.top = '';
-    },
+  return () => {
+    resize.disconnect();
+    window.removeEventListener('scroll', update);
+    window.removeEventListener('resize', measure);
+    node.style.top = '';
   };
 }

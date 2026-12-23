@@ -81,8 +81,8 @@
       </thead>
       <tbody>
         {#each choices as [x, note] (x)}
-          {@const isCurrent = currentX !== null && Math.abs(currentX - x) < 0.0005}
-          <tr class:current={isCurrent} aria-current={isCurrent ? 'true' : undefined} onclick={() => apply(x)}>
+          {const isCurrent = $derived(currentX !== null && Math.abs(currentX - x) < 0.0005)}
+          <tr class={{ current: isCurrent }} aria-current={isCurrent ? 'true' : undefined} onclick={() => apply(x)}>
             <th scope="row">
               <button
                 type="button"

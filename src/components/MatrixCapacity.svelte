@@ -76,7 +76,7 @@
     </button>
   </div>
 
-  <div class="scroll" class:tall={showAll}>
+  <div class={['scroll', { tall: showAll }]}>
     <table>
       <!-- Data Matrix sizes are already given in modules, so their size column is enough. -->
       <thead>
@@ -92,11 +92,11 @@
       </thead>
       <tbody>
         {#each visible as i (rows[i].id)}
-          {@const r = rows[i]}
-          {@const ok = fits(r)}
-          {@const usable = r.available > 1}
-          {@const isCurrent = i === currentIndex}
-          <tr class:current={isCurrent} class:disabled={!usable} aria-current={isCurrent ? 'true' : undefined} onclick={() => select(r)}>
+          {const r = $derived(rows[i])}
+          {const ok = $derived(fits(r))}
+          {const usable = $derived(r.available > 1)}
+          {const isCurrent = $derived(i === currentIndex)}
+          <tr class={{ current: isCurrent, disabled: !usable }} aria-current={isCurrent ? 'true' : undefined} onclick={() => select(r)}>
             <th scope="row">
               <button
                 type="button"
@@ -120,7 +120,7 @@
             <td>
               {#if r.used !== null && usable}
                 <span class="usage" title={`${formatNumber(r.used)} / ${formatNumber(r.available)} ${t(`capacity2d.unit.${unit}`)}`}>
-                  <span class="bar" class:over={!ok} style:width={`${Math.min(100, (r.used / r.available) * 100)}%`}></span>
+                  <span class={['bar', { over: !ok }]} style:width={`${Math.min(100, (r.used / r.available) * 100)}%`}></span>
                 </span>
                 {#if ok}<span class="fit" title={t('capacity.fits')}>✓</span>{/if}
                 {#if i === smallestIndex}<span class="badge">{t('capacity.smallest')}</span>{/if}

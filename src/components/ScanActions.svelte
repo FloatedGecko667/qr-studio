@@ -53,9 +53,9 @@
 
 <!-- Where a link really goes, with warning signs, shown next to every "Open". -->
 {#snippet destination(url: string)}
-  {@const s = urlSafety(url)}
+  {const s = $derived(urlSafety(url))}
   {#if s}
-    <div class="dest" class:warn={s.warnings.length > 0}>
+    <div class={['dest', { warn: s.warnings.length > 0 }]}>
       <p>{t('urlSafety.host')}: <strong class="host">{s.host}</strong></p>
       {#if s.unicodeHost}<p>{t('urlSafety.unicode', { name: s.unicodeHost })}</p>{/if}
       {#if s.warnings.length}
@@ -108,7 +108,7 @@
         {@render item('password', t('field.password'), scanned.password)}
         {#if scanned.hidden}{@render item('hidden', t('field.hidden'), t('scanAction.yes'))}{/if}
       {:else if scanned.kind === 'contact'}
-        {@const c = scanned.contact}
+        {const c = $derived(scanned.contact)}
         {@render item('name', t('scanAction.name'), c.name)}
         {@render item('org', t('field.org'), c.org)}
         {@render item('title', t('field.jobTitle'), c.title)}
@@ -118,7 +118,7 @@
         {@render item('address', t('field.address'), c.address)}
         {@render item('note', t('field.note'), c.note)}
       {:else if scanned.kind === 'event'}
-        {@const ev = scanned.event}
+        {const ev = $derived(scanned.event)}
         {@render item('summary', t('field.summary'), ev.summary)}
         {@render item('start', t('field.start'), when(ev.start))}
         {@render item('end', t('field.end'), when(ev.end))}
@@ -143,7 +143,7 @@
       {#if scanned.kind === 'wifi'}
         <p class="muted">{t('scanAction.wifiHint')}</p>
       {:else if scanned.kind === 'contact'}
-        {@const c = scanned.contact}
+        {const c = $derived(scanned.contact)}
         <button type="button" class="btn small primary" onclick={() => saveVcard(scanned.vcard, c.name || c.org)}>{t('scanAction.saveContact')}</button>
         {#if c.tels[0]}<a class="btn small" href={links.tel(c.tels[0])}>{t('scanAction.call')}</a>{/if}
         {#if c.emails[0]}<a class="btn small" href={links.mail(c.emails[0], '', '')}>{t('scanAction.mail')}</a>{/if}

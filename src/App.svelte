@@ -128,22 +128,22 @@
     {#await loadBarcodeUi()}
       <p class="muted loading">…</p>
     {:then ui}
-      {@const code = mode === 'datamatrix' ? ui.matrixCode : ui.barcode}
+      {const code = $derived(mode === 'datamatrix' ? ui.matrixCode : ui.barcode)}
       {#key mode}
         {#if tab === 'batch'}
           <div class="narrow"><ui.BarcodeBatch {code} /></div>
         {:else}
           <ViewBar {mac} />
-          <div class="layout" class:with-capacity={!simple} class:simple>
+          <div class={['layout', { 'with-capacity': !simple, simple }]}>
             <div class="col inputs">
               <ui.BarcodeForm {code} />
               {#if !simple}<ui.BarcodeStyle {code} />{/if}
             </div>
-            <div class="preview-slot" use:stickySidebar bind:this={previewEl}>
+            <div class="preview-slot" {@attach stickySidebar} bind:this={previewEl}>
               <ui.BarcodePreview {code} />
             </div>
             {#if !simple}
-              <div class="capacity-slot" use:stickySidebar>
+              <div class="capacity-slot" {@attach stickySidebar}>
                 {#if mode === 'datamatrix'}<ui.MatrixCapacity {code} />{:else}<ui.PrintWidth {code} />{/if}
               </div>
             {/if}
@@ -155,7 +155,7 @@
     {/await}
   {:else if tab === 'generate'}
     <ViewBar {mac} />
-    <div class="layout" class:with-capacity={!simple} class:simple>
+    <div class={['layout', { 'with-capacity': !simple, simple }]}>
       <div class="col inputs">
         <ContentForm />
         {#if !simple}
@@ -163,11 +163,11 @@
           <StyleOptions />
         {/if}
       </div>
-      <div class="preview-slot" use:stickySidebar bind:this={previewEl}>
+      <div class="preview-slot" {@attach stickySidebar} bind:this={previewEl}>
         <Preview />
       </div>
       {#if !simple}
-        <div class="capacity-slot col" use:stickySidebar>
+        <div class="capacity-slot col" {@attach stickySidebar}>
           <CapacityTable />
           <DistanceSize />
         </div>

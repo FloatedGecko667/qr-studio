@@ -53,7 +53,7 @@
   <nav aria-label={t(`mode.${mode}`)}>
     <div class="tabs">
       {#each tabs as id (id)}
-        <button type="button" aria-current={tab === id ? 'page' : undefined} class:active={tab === id} onclick={() => onTab(id)}>
+        <button type="button" aria-current={tab === id ? 'page' : undefined} class={{ active: tab === id }} onclick={() => onTab(id)}>
           {t(`tab.${id}`)}
         </button>
       {/each}

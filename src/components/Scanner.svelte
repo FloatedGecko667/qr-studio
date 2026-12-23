@@ -267,10 +267,9 @@
 </script>
 
 <section
-  class="card stack drop"
-  class:dragging
+  class={['card stack drop', { dragging }]}
   aria-labelledby="scan-heading"
-  use:fileDrop={{ onDragging: (d) => (dragging = d), onFiles: (files) => void scanFiles(files) }}>
+  {@attach fileDrop({ onDragging: (d) => (dragging = d), onFiles: (files) => void scanFiles(files) })}>
   <h2 id="scan-heading">{t('scan.title')}</h2>
   <p class="muted">{t('scan.hint')}</p>
   <p class="muted">{t('scan.pasteHint')}</p>
@@ -306,7 +305,7 @@
   {/if}
 
   <!-- svelte-ignore a11y_media_has_caption -->
-  <video bind:this={video} class:hidden={!stream} muted playsinline aria-label={t('scan.camera')}></video>
+  <video bind:this={video} class={{ hidden: !stream }} muted playsinline aria-label={t('scan.camera')}></video>
 
   <div role="status" aria-live="polite" class="stack">
     {#if lastRead && live}

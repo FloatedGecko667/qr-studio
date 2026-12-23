@@ -8,7 +8,7 @@
 
 <ol class="cells" aria-label={t('scan.progress', { found: received(p).length, total: p.total })}>
   {#each Array.from({ length: p.total }, (_, i) => i) as i (i)}
-    <li class:have={p.parts[i] !== undefined} class:current={i === current} title={t(p.parts[i] !== undefined ? 'scan.cellRead' : 'scan.cellMissing', { n: i + 1 })}>
+    <li class={{ have: p.parts[i] !== undefined, current: i === current }} title={t(p.parts[i] !== undefined ? 'scan.cellRead' : 'scan.cellMissing', { n: i + 1 })}>
       {i + 1}
     </li>
   {/each}

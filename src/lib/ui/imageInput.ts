@@ -22,8 +22,8 @@ interface DropOptions {
   onFiles: (files: File[]) => void;
 }
 
-/** Svelte action: accepts files dropped on the element. */
-export function fileDrop(node: HTMLElement, { onDragging, onFiles }: DropOptions) {
+/** Svelte attachment: accepts files dropped on the element. */
+export const fileDrop = ({ onDragging, onFiles }: DropOptions) => (node: HTMLElement) => {
   const hasFiles = (e: DragEvent) => [...(e.dataTransfer?.types ?? [])].includes('Files');
   const over = (e: DragEvent) => {
     if (!hasFiles(e)) return;
@@ -44,14 +44,12 @@ export function fileDrop(node: HTMLElement, { onDragging, onFiles }: DropOptions
   node.addEventListener('dragover', over);
   node.addEventListener('dragleave', leave);
   node.addEventListener('drop', drop);
-  return {
-    destroy() {
-      node.removeEventListener('dragover', over);
-      node.removeEventListener('dragleave', leave);
-      node.removeEventListener('drop', drop);
-    },
+  return () => {
+    node.removeEventListener('dragover', over);
+    node.removeEventListener('dragleave', leave);
+    node.removeEventListener('drop', drop);
   };
-}
+};
 
 /**
  * Reads the images shared to the app from Cache Storage (see public/share-target-sw.js) and deletes

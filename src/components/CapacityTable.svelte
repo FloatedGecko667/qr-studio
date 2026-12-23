@@ -88,7 +88,7 @@
     </button>
   </div>
 
-  <div class="scroll" class:tall={showAll}>
+  <div class={['scroll', { tall: showAll }]}>
     <table>
       <thead>
         <tr>
@@ -104,13 +104,12 @@
       </thead>
       <tbody>
         {#each visible as i (filtered[i].spec.label)}
-          {@const r = filtered[i]}
-          {@const u = usages[i]}
-          {@const fits = u !== null && u <= r.spec.dataBits}
-          {@const isCurrent = i === currentIndex}
+          {const r = $derived(filtered[i])}
+          {const u = $derived(usages[i])}
+          {const fits = $derived(u !== null && u <= r.spec.dataBits)}
+          {const isCurrent = $derived(i === currentIndex)}
           <tr
-            class:current={isCurrent}
-            class:disabled={!!r.unsupported}
+            class={{ current: isCurrent, disabled: !!r.unsupported }}
             aria-current={isCurrent ? 'true' : undefined}
             onclick={() => select(r)}>
             <th scope="row">
@@ -137,7 +136,7 @@
             <td>
               {#if u !== null}
                 <span class="usage" title={`${formatNumber(u)} / ${formatNumber(r.spec.dataBits)} bit`}>
-                  <span class="bar" class:over={!fits} style:width={`${Math.min(100, (u / r.spec.dataBits) * 100)}%`}></span>
+                  <span class={['bar', { over: !fits }]} style:width={`${Math.min(100, (u / r.spec.dataBits) * 100)}%`}></span>
                 </span>
                 {#if fits}<span class="fit" title={t('capacity.fits')}>✓</span>{/if}
                 {#if i === smallestIndex}<span class="badge">{t('capacity.smallest')}</span>{/if}

@@ -95,12 +95,10 @@ export function codeSurface(node: HTMLElement) {
   ro.observe(node);
   schedule();
 
-  return {
-    destroy() {
-      token++;
-      mo.disconnect();
-      ro.disconnect();
-      canvas.remove();
-    },
+  return () => {
+    token++;
+    mo.disconnect();
+    ro.disconnect();
+    canvas.remove();
   };
 }

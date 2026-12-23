@@ -52,7 +52,7 @@
       <button
         type="button"
         aria-pressed={app.kind === kind}
-        class:active={app.kind === kind}
+        class={{ active: app.kind === kind }}
         onclick={() => (app.kind = kind)}>{t(`kind.${kind}`)}</button>
     {/each}
   </div>
@@ -68,7 +68,7 @@
   </div>
 
   {#each groups as g (g)}
-    {@const fields = form.fields.filter((f) => f.group === g)}
+    {const fields = $derived(form.fields.filter((f) => f.group === g))}
     <details class="group" open={fields.some((f) => str(f.key) !== '')}>
       <summary>{t(`group.${g}`)}</summary>
       <div class="stack">
@@ -123,7 +123,7 @@
           <input type={inputType(f)} value={dateValue(f.key)} oninput={(e) => app.setField(f.key, e.currentTarget.value)} />
         </label>
       {:else}
-        <label class="field" class:full={f.type === 'url' || (f.type === 'text' && !f.group)}>
+        <label class={['field', { full: f.type === 'url' || (f.type === 'text' && !f.group) }]}>
           <span>{t(`field.${f.label}`)}</span>
           <input
             type={f.type === 'number' ? 'text' : f.type}

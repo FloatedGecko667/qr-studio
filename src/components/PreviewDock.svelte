@@ -62,7 +62,7 @@
 
 {#if narrow && hidden}
   <button type="button" class="dock" onclick={reveal} aria-label={t('dock.show')}>
-    <span class="thumb code-surface" use:codeSurface aria-hidden="true">
+    <span class="thumb code-surface" {@attach codeSurface} aria-hidden="true">
       {#if thumb}{@html thumb}{/if}
     </span>
     <span class="text">
