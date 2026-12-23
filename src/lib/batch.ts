@@ -20,6 +20,8 @@ export interface BatchItem {
   /** Set for rows mapped from CSV columns: the form to build (`content` is then unused). */
   kind?: PayloadKind;
   fields?: FormValues;
+  /** A mapped cell that none of a select field's options match; the row is not generated. */
+  unknownValue?: { label: string; value: string };
 }
 
 /** Decodes CSV bytes as UTF-8 (with or without BOM), falling back to Shift_JIS. */

@@ -61,4 +61,10 @@ describe('itemsFromMapping', () => {
       [4, 'wifi-0002', 'wifi', 'B'],
     ]);
   });
+
+  it('flags select values that match no option, but not empty or hidden ones', () => {
+    const mapping = { summary: 0, allDay: 1, timeZone: 2 };
+    const items = itemsFromMapping([['A', '', 'Europe/Paris'], ['B', '', ''], ['C', 'yes', 'Europe/Paris'], ['D', '', 'jst']], 'event', mapping, -1);
+    expect(items.map((i) => i.unknownValue)).toEqual([{ label: 'timeZone', value: 'Europe/Paris' }, undefined, undefined, undefined]);
+  });
 });

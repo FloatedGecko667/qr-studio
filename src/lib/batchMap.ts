@@ -104,7 +104,7 @@ export function guessFilenameColumn(header: readonly string[], mapping: ColumnMa
 const TRUE_WORDS = new Set(['1', 'true', 'yes', 'y', 'on', 'x', '✓', '○', '◯', 'はい', 'あり']);
 
 const SELECT_SYNONYMS: Record<string, Record<string, string>> = {
-  auth: { wpa2: 'WPA', 'wpa/wpa2': 'WPA', 'wpa/wpa2/wpa3': 'WPA', wpa3: 'SAE', none: 'nopass', open: 'nopass', なし: 'nopass', '': 'WPA' },
+  auth: { wpa2: 'WPA', 'wpa/wpa2': 'WPA', 'wpa/wpa2/wpa3': 'WPA', 'wpa2/wpa3': 'WPA', 'wpa-psk': 'WPA', 'wpa2-psk': 'WPA', wpa3: 'SAE', none: 'nopass', open: 'nopass', なし: 'nopass', '': 'WPA' },
   timeZone: { jst: 'Asia/Tokyo', japan: 'Asia/Tokyo', 日本: 'Asia/Tokyo', z: 'UTC', gmt: 'UTC', なし: 'floating', none: 'floating' },
 };
 
@@ -117,15 +117,16 @@ export function normalizeDateTime(value: string): string {
   return m[4] ? `${date}T${p(m[4])}:${m[5]}` : date;
 }
 
+/** The option a CSV cell names, or undefined when there is none. */
+function selectValue(f: FieldDef, raw: string): string | undefined {
+  const low = raw.trim().toLowerCase();
+  const option = f.options?.find((o) => o.value.toLowerCase() === low || o.label.toLowerCase() === low);
+  return option?.value ?? SELECT_SYNONYMS[f.key]?.[low];
+}
+
 function cellValue(f: FieldDef, raw: string, fallback: FormValues[string]): FormValues[string] {
   if (f.type === 'checkbox') return TRUE_WORDS.has(raw.normalize('NFKC').trim().toLowerCase());
-  if (f.type === 'select') {
-    const v = raw.trim();
-    const low = v.toLowerCase();
-    const option = f.options?.find((o) => o.value.toLowerCase() === low || o.label.toLowerCase() === low);
-    if (option) return option.value;
-    return SELECT_SYNONYMS[f.key]?.[low] ?? fallback;
-  }
+  if (f.type === 'select') return selectValue(f, raw) ?? fallback;
   if (f.type === 'datetime') return normalizeDateTime(raw);
   return raw;
 }
@@ -142,6 +143,17 @@ export function rowFields(kind: MappableKind, row: readonly string[], mapping: C
   return out;
 }
 
+/** The first non-empty cell of a visible select field that matches no option. */
+function findUnknownValue(kind: MappableKind, row: readonly string[], mapping: ColumnMapping, fields: FormValues) {
+  for (const f of mappableFields(kind)) {
+    if (f.type !== 'select' || f.showIf?.(fields) === false) continue;
+    const i = mapping[f.key] ?? -1;
+    const value = i < 0 ? '' : (row[i] ?? '').trim();
+    if (value !== '' && selectValue(f, value) === undefined) return { label: f.label, value };
+  }
+  return undefined;
+}
+
 /** Batch items from data rows (the header excluded); empty rows are skipped. */
 export function itemsFromMapping(
   rows: readonly (readonly string[])[],
@@ -155,7 +167,9 @@ export function itemsFromMapping(
     if (row.every((c) => c.trim() === '')) return;
     const fallback = `${prefix}-${String(items.length + 1).padStart(4, '0')}`;
     const name = filenameColumn >= 0 ? (row[filenameColumn] ?? '').trim() : '';
-    items.push({ row: i + 2, content: '', filename: sanitizeFilename(name, fallback), kind: kind as PayloadKind, fields: rowFields(kind, row, mapping) });
+    const fields = rowFields(kind, row, mapping);
+    const unknownValue = findUnknownValue(kind, row, mapping, fields);
+    items.push({ row: i + 2, content: '', filename: sanitizeFilename(name, fallback), kind: kind as PayloadKind, fields, unknownValue });
   });
   return items;
 }

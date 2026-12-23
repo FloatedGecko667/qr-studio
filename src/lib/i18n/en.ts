@@ -351,6 +351,7 @@ export const en: Record<keyof typeof ja, string> = {
   'batch.filenameColumn': 'File name',
   'batch.firstItem': 'Content of the first code:',
   'batch.rowErrors': '{count} rows have problems (they are skipped when generating)',
+  'batch.unknownValue': 'Unsupported value "{value}" for {field}',
 
   'tab.scan': "Scan",
   'scan.title': "Scan",

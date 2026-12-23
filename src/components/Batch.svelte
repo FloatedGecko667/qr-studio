@@ -36,17 +36,23 @@
     mode === 'lines' ? itemsFromLines(input) : kind === 'text' ? itemsFromCsv(input) : itemsFromMapping(rows.slice(1), kind, mapping, filenameColumn, kind),
   );
   const items: BatchItem[] = $derived(Array.isArray(parsed) ? parsed : []);
+  const unknownValueError = ({ row, unknownValue }: BatchItem) =>
+    t('batch.failedRow', {
+      row,
+      reason: t('batch.unknownValue', { field: t(`field.${unknownValue!.label}`), value: unknownValue!.value.slice(0, 40) }),
+    });
   /** Rows the form rejects, found before generating (they are skipped then). */
   const rowErrors = $derived(
     mapped
       ? items.flatMap((item) => {
+          if (item.unknownValue) return [unknownValueError(item)];
           const errors = FORMS[item.kind!].build(item.fields!).errors;
           return errors.length ? [t('batch.failedRow', { row: item.row, reason: t(errors[0]) })] : [];
         })
       : [],
   );
   const firstText = $derived.by(() => {
-    const first = mapped ? items[0] : undefined;
+    const first = mapped ? items.find((item) => !item.unknownValue) : undefined;
     const p = first ? FORMS[first.kind!].build(first.fields!) : null;
     return p && !p.errors.length && p.text ? p.text : '';
   });
@@ -100,10 +106,12 @@
   async function generate() {
     if (items.length === 0 || items.length > BATCH_LIMIT) return;
     running = true;
+    // Rows with an unknown select value would silently get the default, so they never reach the worker.
+    const sent = items.filter((item) => !item.unknownValue);
     done = 0;
-    total = items.length;
+    total = sent.length;
     result = '';
-    failures = [];
+    failures = items.filter((item) => item.unknownValue).map(unknownValueError);
     const style = app.settings.style;
     const needsFont = style.label.trim() !== '' || (style.overlay === 'text' && style.centerText !== '');
     const font = needsFont && (app.settings.output.format !== 'svg' || style.embedFont) ? await fontDataUrl() : null;
@@ -128,7 +136,7 @@
               files.push({ name: `${msg.filename}.${extensionFor(output)}`, blob });
             }
           } catch {
-            failures.push(t('batch.failedRow', { row: items[msg.index].row, reason: t('output.tooLarge') }));
+            failures.push(t('batch.failedRow', { row: sent[msg.index].row, reason: t('output.tooLarge') }));
           }
           done++;
         } else if (msg.type === 'error') {
@@ -146,7 +154,7 @@
     };
     w.postMessage({
       type: 'start',
-      items: $state.snapshot(items),
+      items: $state.snapshot(sent),
       symbol: $state.snapshot(app.settings.symbol),
       optimize: $state.snapshot(app.settings.optimize),
       style: renderStyle($state.snapshot(style), app.logoDataUrl, font),
