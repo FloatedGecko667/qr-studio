@@ -180,7 +180,7 @@
     {/if}
   </div>
 
-  {#if res.ok}
+  {#if res.ok && !simple}
     <p class="status">
       {#if res.symbol.kind === 'matrix'}
         {t('barcode.statusMatrix', {
