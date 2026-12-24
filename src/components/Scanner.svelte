@@ -13,6 +13,7 @@
   import PartialList from './PartialList.svelte';
   import ScanLog from './ScanLog.svelte';
   import ScanResult from './ScanResult.svelte';
+  import TagReader from './TagReader.svelte';
 
   /** Set when the app was opened by sharing images to it (see public/share-target-sw.js). */
   let { shared }: { shared?: 'files' | 'error' } = $props();
@@ -328,6 +329,8 @@
     <ScanResult {result} onCopyError={() => (error = t('output.copyFailed'))} />
   {/if}
 </section>
+
+<TagReader />
 
 <ScanLog />
 

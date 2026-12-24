@@ -11,7 +11,7 @@
   });
 
   /** Topics in reading order; each has a title and a body (help.<id>.title / help.<id>.body). */
-  const TOPICS = ['size', 'logo', 'ecLevel', 'jan', 'unreadable', 'dynamic', 'privacy', 'offline'] as const;
+  const TOPICS = ['size', 'logo', 'ecLevel', 'jan', 'unreadable', 'nfc', 'dynamic', 'privacy', 'offline'] as const;
 </script>
 
 <dialog bind:this={dialog} onclose={() => (open = false)} aria-labelledby="help-heading">
