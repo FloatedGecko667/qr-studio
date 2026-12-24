@@ -154,6 +154,14 @@
     font-weight: 700;
     border-bottom-color: var(--accent);
   }
+  @media (pointer: coarse) {
+    .modes button {
+      min-height: 40px;
+    }
+    .tabs button {
+      min-height: 44px;
+    }
+  }
   @media (max-width: 760px) {
     .tagline {
       display: none;

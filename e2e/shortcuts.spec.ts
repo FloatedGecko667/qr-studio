@@ -18,8 +18,8 @@ test('the manifest lists the shortcuts', async ({ request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json();
   expect(manifest.shortcuts.map((s: { url: string }) => s.url)).toEqual([
     '/?mode=qr&tab=generate',
-    '/?mode=barcode&tab=generate',
     '/?mode=datamatrix&tab=generate',
+    '/?mode=barcode&tab=generate',
     '/?tab=scan',
   ]);
 });

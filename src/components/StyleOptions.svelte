@@ -1,4 +1,5 @@
 <script lang="ts">
+  import OptionCard from './OptionCard.svelte';
   import { onMount } from 'svelte';
   import { app } from '../lib/app.svelte';
   import { t } from '../lib/i18n/index.svelte';
@@ -93,8 +94,7 @@
   }
 </script>
 
-<section class="card stack" aria-labelledby="style-heading">
-  <h2 id="style-heading">{t('section.style')}</h2>
+<OptionCard id="style" title={t('section.style')}>
 
   <div class="grid2">
     <label class="field">
@@ -298,7 +298,7 @@
       </ul>
     </div>
   </details>
-</section>
+</OptionCard>
 
 <style>
   p {

@@ -9,6 +9,8 @@ describe('loadSettings', () => {
     expect(loadSettings({ theme: 'dark', output: { format: 'svg' } }).view).toBe('detailed');
     expect(loadSettings({ view: 'simple', theme: 'dark' }).view).toBe('simple');
     expect(loadSettings({ view: 'odd' }).view).toBe('detailed');
+    expect(loadSettings({ openCards: ['style', 'odd', 3] }).openCards).toEqual(['style']);
+    expect(loadSettings({ openCards: 'style' }).openCards).toEqual([]);
   });
 
   it('fills fields added later with their defaults', () => {

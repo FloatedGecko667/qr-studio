@@ -56,7 +56,10 @@ export interface OutputSettings {
 
 export type Theme = 'system' | 'light' | 'dark';
 export type Mode = 'qr' | 'barcode' | 'datamatrix';
-export const MODES: Mode[] = ['qr', 'barcode', 'datamatrix'];
+export const MODES: Mode[] = ['qr', 'datamatrix', 'barcode'];
+/** Settings cards that phones fold to their heading. */
+export const CARD_IDS = ['symbol', 'style', 'barcode-style', 'capacity', 'capacity2d', 'print-width', 'distance'] as const;
+export type CardId = (typeof CARD_IDS)[number];
 export const LOCALES = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'fr', 'de', 'es', 'pt', 'it'] as const;
 export type Locale = (typeof LOCALES)[number];
 /** Each language in its own name, for the language menu. */
@@ -99,6 +102,8 @@ export interface Settings {
   theme: Theme;
   locale: Locale;
   view: View;
+  /** Cards left open on phones; wider screens always show them all. */
+  openCards: CardId[];
 }
 
 export const SETTINGS_KEY = 'qr-studio:settings';
@@ -214,5 +219,6 @@ export function loadSettings(stored: unknown): Settings {
     locale,
     // New users start simple; people who already have settings keep the full screen they know.
     view: s.view === 'simple' || s.view === 'detailed' ? s.view : Object.keys(s).length ? 'detailed' : 'simple',
+    openCards: Array.isArray(s.openCards) ? CARD_IDS.filter((id) => (s.openCards as unknown[]).includes(id)) : [],
   };
 }

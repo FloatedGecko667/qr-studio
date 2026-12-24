@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openApp, preview, switchMode } from './helpers.ts';
+import { openApp, openTab, preview, selectKind, switchMode } from './helpers.ts';
 
 for (const mode of ['QRコード', 'バーコード', '2次元コード'] as const) {
   test(`${mode}: the preview stays reachable while scrolling`, async ({ page, isMobile }) => {
@@ -50,4 +50,94 @@ test('the less common content kinds are behind "More"', async ({ page }) => {
   await group.getByRole('button', { name: '閉じる' }).click();
   // The selected kind stays visible after closing.
   await expect(group.getByRole('button', { name: 'SMS' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the painted code follows the symbol size before it is repainted', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  await openApp(page, '/', 'simple');
+  const symbol = preview(page).locator('.symbol');
+  await expect(symbol.locator('canvas')).toBeVisible();
+  const before = (await symbol.boundingBox())!.width;
+  // Hold every repaint, as on a slow device, then shrink the symbol.
+  await page.evaluate(() => {
+    HTMLImageElement.prototype.decode = () => new Promise<void>(() => {});
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(async () => (await symbol.boundingBox())!.width).toBeLessThan(before);
+  const box = (await symbol.boundingBox())!;
+  const painted = (await symbol.locator('canvas').boundingBox())!;
+  expect(Math.abs(painted.width - box.width)).toBeLessThan(1);
+  expect(Math.abs(painted.height - box.height)).toBeLessThan(1);
+});
+
+test('phones fold the settings cards and remember which are open', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openApp(page, '/', 'detailed', []);
+  const card = page.getByRole('region', { name: 'シンボル' });
+  const heading = card.getByRole('button', { name: 'シンボル' });
+  await expect(heading).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByLabel('型番')).toHaveCount(0);
+  await heading.click();
+  await expect(page.getByLabel('型番')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('型番')).toBeVisible();
+  // Wider screens show every card without folding.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByRole('region', { name: '容量テーブル' }).getByRole('table')).toBeVisible();
+  await expect(heading).toHaveCount(0);
+});
+
+test('phones save straight from the compact preview', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openApp(page, '/', 'simple');
+  const url = page.getByLabel('URL', { exact: true });
+  const save = page.getByRole('button', { name: '保存', exact: true });
+  await url.fill('');
+  await expect(save).toBeDisabled();
+  await url.fill('https://example.com/dock');
+  await expect(save).toBeEnabled();
+  const download = page.waitForEvent('download');
+  await save.click();
+  expect((await download).suggestedFilename()).toBe('qr-example.com-dock.png');
+});
+
+test('the code types are ordered QR, 2D, barcode', async ({ page }) => {
+  await openApp(page);
+  await expect(page.getByRole('group', { name: 'コードの種類' }).getByRole('button')).toHaveText(['QRコード', '2次元コード', 'バーコード']);
+});
+
+test('phones show the trust line on the first visit only', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openApp(page, '/', 'simple');
+  const trust = page.getByText('登録不要・透かしなし');
+  await expect(trust).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('URL', { exact: true })).toBeVisible();
+  await expect(trust).toBeHidden();
+});
+
+test('touch screens get larger targets', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  await openApp(page);
+  for (const name of ['URL', 'くわしく', '元に戻す']) {
+    const box = await page.getByRole('main').getByRole('button', { name, exact: true }).first().boundingBox();
+    expect(box!.height, name).toBeGreaterThanOrEqual(43.5);
+  }
+});
+
+test('an empty history leads back to the generator', async ({ page }) => {
+  await openApp(page);
+  await openTab(page, '履歴');
+  await expect(page.getByText('「くわしく」表示で「履歴に保存」を押すと')).toBeVisible();
+  await page.getByRole('button', { name: '生成画面へ' }).click();
+  await expect(preview(page)).toBeVisible();
+});
+
+test('the simple view shows the length without bits, and warns when it is too long', async ({ page }) => {
+  await openApp(page, '/', 'simple');
+  await expect(page.getByText('文字数 19')).toBeVisible();
+  await expect(page.getByRole('meter')).toHaveCount(0);
+  await selectKind(page, 'テキスト');
+  await page.getByRole('main').getByRole('textbox').first().fill('あ'.repeat(30_000));
+  await expect(page.getByText('文字数が多すぎます')).toBeVisible();
 });

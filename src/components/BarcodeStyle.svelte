@@ -1,4 +1,5 @@
 <script lang="ts">
+  import OptionCard from './OptionCard.svelte';
   import type { BarcodeFont, BarcodeStyle, Bearer } from '../lib/barcode/render';
   import { IS_MATRIX } from '../lib/barcode';
   import { BARCODE_LIMITS, moduleSize } from '../lib/barcode/settings';
@@ -37,8 +38,7 @@
   }
 </script>
 
-<section class="card stack" aria-labelledby="barcode-style-heading">
-  <h2 id="barcode-style-heading">{t('section.style')}</h2>
+<OptionCard id="barcode-style" title={t('section.style')}>
   <p class="muted">{t('barcode.style.unitNote', { unit: out.unit })}</p>
 
   <div class="grid2">
@@ -127,7 +127,7 @@
   {#each issues as issue (issue)}
     <p class="msg warn">{t(`style.${issue}`)}</p>
   {/each}
-</section>
+</OptionCard>
 
 <style>
   p {

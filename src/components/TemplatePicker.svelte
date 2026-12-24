@@ -123,6 +123,11 @@
     font-weight: 600;
     font-size: 13px;
   }
+  @media (pointer: coarse) {
+    summary {
+      padding-block: 8px;
+    }
+  }
   .body {
     margin-top: 10px;
   }

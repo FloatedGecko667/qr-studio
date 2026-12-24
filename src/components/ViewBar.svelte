@@ -67,6 +67,12 @@
     padding: 4px;
     justify-content: center;
   }
+  @media (pointer: coarse) {
+    .btn.icon {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
   .btn.icon svg {
     width: 18px;
     height: 18px;

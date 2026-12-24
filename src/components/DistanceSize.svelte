@@ -1,4 +1,5 @@
 <script lang="ts">
+  import OptionCard from './OptionCard.svelte';
   import { app } from '../lib/app.svelte';
   import { formatNumber, t } from '../lib/i18n/index.svelte';
   import { outputForDistance } from '../lib/render/distance';
@@ -20,8 +21,7 @@
   }
 </script>
 
-<section class="card stack" aria-labelledby="distance-heading">
-  <h2 id="distance-heading">{t('distance.title')}</h2>
+<OptionCard id="distance" title={t('distance.title')}>
   <p class="muted">{t('distance.hint')}</p>
   <label class="field">
     <span>{t('distance.label')}</span>
@@ -40,7 +40,7 @@
       <button type="button" class="btn small" onclick={apply}>{t('distance.apply', { size: formatNumber(clamped) })}</button>
     </div>
   {/if}
-</section>
+</OptionCard>
 
 <style>
   p {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import OptionCard from './OptionCard.svelte';
   import { app } from '../lib/app.svelte';
   import { encodeOptions, preparePayload } from '../lib/pipeline';
   import { capacityRows, type CapacityRow } from '../lib/encoder/capacity';
@@ -66,8 +67,7 @@
   }
 </script>
 
-<section class="card stack" aria-labelledby="capacity-heading">
-  <h2 id="capacity-heading">{t('section.capacity')}</h2>
+<OptionCard id="capacity" title={t('section.capacity')}>
   <p class="muted">{t('capacity.hint')}</p>
   {#if app.appendCount > 1}
     <p class="muted">{t('capacity.appendNote', { count: app.appendCount })}</p>
@@ -147,7 +147,7 @@
       </tbody>
     </table>
   </div>
-</section>
+</OptionCard>
 
 <style>
   p {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import OptionCard from './OptionCard.svelte';
   import { matrixInput, type BarcodeOptions } from '../lib/barcode';
   import { aztecBits } from '../lib/barcode/aztec';
   import { aztecCapacityRows, dmCapacityRows, dmUsed, pdfCapacityRows, type CapacityRow } from '../lib/barcode/capacity';
@@ -63,8 +64,7 @@
     r.width === 0 ? '—' : kind === 'pdf' ? t('capacity2d.pdfDims', { cols: (r.width - 69) / 17, rows: r.height }) : `${r.width} × ${r.height}`;
 </script>
 
-<section class="card stack" aria-labelledby="capacity2d-heading">
-  <h2 id="capacity2d-heading">{t('section.capacity')}</h2>
+<OptionCard id="capacity2d" title={t('section.capacity')}>
   <p class="muted">{t(`capacity2d.hint.${kind}`)}</p>
 
   <div class="row">
@@ -131,7 +131,7 @@
       </tbody>
     </table>
   </div>
-</section>
+</OptionCard>
 
 <style>
   .scroll {

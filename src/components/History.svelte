@@ -8,8 +8,9 @@
   import { exportHistory, parseHistory } from '../lib/storage/historyJson';
   import { addHistory, clearHistory, deleteHistory, HISTORY_LIMIT, listHistory, type HistoryEntry } from '../lib/storage/records';
 
-  let { onRestore, mode }: { onRestore: (mode: Mode) => void; mode: Mode } = $props();
+  let { onRestore, onGenerate, mode }: { onRestore: (mode: Mode) => void; onGenerate: () => void; mode: Mode } = $props();
   let entries: HistoryEntry[] = $state([]);
+  let loaded = $state(false);
   // Start with the current mode's entries; the filter is independent afterwards.
   let filter = $state<'all' | Mode>(untrack(() => mode));
   const MATRIX_TYPES = ['datamatrix', 'gs1-datamatrix'];
@@ -23,6 +24,7 @@
 
   const refresh = async () => {
     entries = await listHistory();
+    loaded = true;
   };
   onMount(refresh);
 
@@ -101,8 +103,12 @@
     {#if message}<p class="msg {messageKind}">{message}</p>{/if}
   </div>
 
-  {#if shown.length === 0}
-    <p class="muted">{t('history.empty')}</p>
+  {#if loaded && shown.length === 0}
+    <div class="empty">
+      <p class="title">{t('history.empty')}</p>
+      <p class="muted">{t('history.emptyHint', { view: t('view.detailed'), button: t('output.saveHistory') })}</p>
+      <button type="button" class="btn" onclick={onGenerate}>{t('history.toGenerate')}</button>
+    </div>
   {:else}
     <ul>
       {#each shown as e (e.id)}
@@ -125,6 +131,16 @@
 <style>
   p {
     margin: 0;
+  }
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px 12px;
+    text-align: center;
+  }
+  .title {
+    font-weight: 600;
   }
   ul {
     list-style: none;
