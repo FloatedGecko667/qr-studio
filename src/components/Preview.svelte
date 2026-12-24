@@ -226,23 +226,26 @@
 
   {#if pipe.status === 'ok'}
     {const sym = $derived(pipe.result.symbols[0])}
-    <p class="status">
-      {#if pipe.result.symbols.length > 1}
-        {t('status.okAppend', {
-          label: sym.spec.label,
-          count: pipe.result.symbols.length,
-          parity: (pipe.result.parity ?? 0).toString(16).padStart(2, '0').toUpperCase(),
-        })}
-      {:else}
-        {t('status.ok', {
-          label: sym.spec.label,
-          mask: sym.mask,
-          used: formatNumber(sym.usedBits),
-          total: formatNumber(sym.spec.dataBits),
-          percent: Math.round((sym.usedBits / sym.spec.dataBits) * 100),
-        })}
-      {/if}
-    </p>
+    <!-- The simple view leaves out the symbol details, but says when several codes are needed. -->
+    {#if !simple || pipe.result.symbols.length > 1}
+      <p class="status">
+        {#if pipe.result.symbols.length > 1}
+          {t('status.okAppend', {
+            label: sym.spec.label,
+            count: pipe.result.symbols.length,
+            parity: (pipe.result.parity ?? 0).toString(16).padStart(2, '0').toUpperCase(),
+          })}
+        {:else}
+          {t('status.ok', {
+            label: sym.spec.label,
+            mask: sym.mask,
+            used: formatNumber(sym.usedBits),
+            total: formatNumber(sym.spec.dataBits),
+            percent: Math.round((sym.usedBits / sym.spec.dataBits) * 100),
+          })}
+        {/if}
+      </p>
+    {/if}
     <QrAutoVerify symbol={svgs[0]} {verifyKey} />
   {:else if pipe.status === 'too-long'}
     <div class="msg error stack" role="alert">

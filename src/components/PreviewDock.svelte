@@ -2,7 +2,7 @@
   import { t } from '../lib/i18n/index.svelte';
   import { codeSurface } from '../lib/ui/codeSurface';
 
-  /** The preview card to mirror. Its `.symbol` (first one) and `.status` are copied into the dock. */
+  /** The preview card to mirror: its first `.symbol`, and its `.status` or, in the simple view, the scan check. */
   let { anchor }: { anchor: HTMLElement | undefined } = $props();
 
   // The dock only exists in the single-column layout, where the preview can be off screen.
@@ -59,7 +59,7 @@
       // The preview hides its SVG under the painted canvas; the copy must not inherit that.
       svg?.style.removeProperty('visibility');
       thumb = svg?.outerHTML ?? '';
-      status = (el.querySelector('.status, [role="alert"]')?.textContent ?? '').trim();
+      status = (el.querySelector('.status, [role="alert"], .auto')?.textContent ?? '').trim();
       canSave = saveButton()?.disabled === false;
     };
     copy();

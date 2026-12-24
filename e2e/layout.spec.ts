@@ -141,3 +141,29 @@ test('the simple view shows the length without bits, and warns when it is too lo
   await page.getByRole('main').getByRole('textbox').first().fill('あ'.repeat(30_000));
   await expect(page.getByText('文字数が多すぎます')).toBeVisible();
 });
+
+test('touch screens use 16px text in fields so that iOS does not zoom', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  await openApp(page);
+  for (const mode of ['QRコード', 'バーコード', '2次元コード'] as const) {
+    await switchMode(page, mode);
+    await expect(preview(page)).toBeVisible();
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll('input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), select, textarea')]
+        .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16)
+        .map((el) => el.outerHTML.slice(0, 80)),
+    );
+    expect(small, mode).toEqual([]);
+  }
+});
+
+test('the simple view leaves out the symbol details', async ({ page }) => {
+  await openApp(page, '/', 'simple');
+  await expect(preview(page).getByText('読み取りを確認しました')).toBeVisible({ timeout: 20_000 });
+  await expect(preview(page).getByText(/マスク/)).toHaveCount(0);
+  await switchMode(page, 'バーコード');
+  await expect(preview(page).getByRole('img').first()).toBeVisible();
+  await expect(preview(page).getByText(/モジュール/)).toHaveCount(0);
+  await page.getByRole('group', { name: '表示' }).getByRole('button', { name: 'くわしく' }).click();
+  await expect(preview(page).getByText(/幅 .* モジュール/)).toBeVisible();
+});

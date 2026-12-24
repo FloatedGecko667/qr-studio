@@ -340,6 +340,12 @@ a.btn {
   select {
     min-height: 44px;
   }
+  /* iOS Safari zooms the page when a focused field has text smaller than 16px. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
   .btn.small {
     min-height: 40px;
     padding-inline: 12px;
