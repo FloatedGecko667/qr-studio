@@ -14,8 +14,10 @@
   import { versionLabel } from '../lib/encoder';
   import type { Suggestion } from '../lib/pipeline';
   import { qrFileName } from '../lib/filename';
+  import { nfcSupported } from '../lib/nfc';
   import { matchesPayload } from '../lib/qrVerify';
   import { Flash } from '../lib/ui/flash.svelte';
+  import { lazy } from '../lib/ui/lazy';
   import QrAutoVerify from './QrAutoVerify.svelte';
   import QrOutputOptions from './QrOutputOptions.svelte';
   import VerifyPanel, { type VerifyState } from './VerifyPanel.svelte';
@@ -195,6 +197,9 @@
       }
     });
 
+  const loadTagWriter = lazy(() => import('./TagWriter.svelte'));
+  let writingTag = $state(false);
+
   function applySuggestion(s: Suggestion) {
     if (s.type === 'version') app.updateSymbol({ version: s.version });
     else if (s.type === 'ecLevel') app.updateSymbol({ ecLevel: s.ecLevel, version: 'auto' });
@@ -285,6 +290,8 @@
         <button type="button" class="btn" disabled={!svgs.length || !app.payload.text} onclick={copyData}>{t('output.copyText')}</button>
         <button type="button" class="btn" disabled={!svgs.length} onclick={saveHistory}>{t('output.saveHistory')}</button>
       {/if}
+      <!-- The simple view offers it only where NFC tags can be written. -->
+      {#if !simple || nfcSupported()}<button type="button" class="btn" onclick={() => (writingTag = true)}>{t('tagWrite.title')}</button>{/if}
     </div>
     {#if flash.message}<p class="msg {flash.kind}" role="status">{flash.message}</p>{/if}
   </div>
@@ -293,6 +300,14 @@
     <VerifyPanel {verify} currentKey={verifyKey} disabled={!svgs.length} failText={t('verify.fail')} onRun={runVerify} />
   {/if}
 </section>
+
+{#if writingTag}
+  {#await loadTagWriter() then { default: TagWriter }}
+    <TagWriter onClose={() => (writingTag = false)} />
+  {:catch}
+    <p class="msg error" role="alert">{t('app.loadError')}</p>
+  {/await}
+{/if}
 
 <style>
   p {

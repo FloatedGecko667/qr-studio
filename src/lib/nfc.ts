@@ -1,4 +1,4 @@
-// Reading NFC tags with Web NFC (Chrome on Android), and tag ids typed by an RFID reader.
+// Web NFC (Chrome on Android) and tag ids typed by an RFID reader.
 
 import type { ScanOutcome } from './scan';
 
@@ -17,8 +17,16 @@ export interface NdefReadingEvent extends Event {
   message: { records: readonly NdefRecord[] };
 }
 
+export interface NdefRecordInit {
+  recordType: string;
+  mediaType?: string;
+  lang?: string;
+  data: string | Uint8Array<ArrayBuffer>;
+}
+
 interface NdefReader extends EventTarget {
   scan(options?: { signal?: AbortSignal }): Promise<void>;
+  write(message: { records: NdefRecordInit[] }, options?: { overwrite?: boolean; signal?: AbortSignal }): Promise<void>;
 }
 
 /** True when the browser has Web NFC; the device can still lack NFC or have it turned off. */
