@@ -55,10 +55,11 @@ export function codeSurface(node: HTMLElement) {
       const now = svg.getBoundingClientRect();
       canvas.width = w;
       canvas.height = h;
-      canvas.style.left = `${now.left - host.left}px`;
-      canvas.style.top = `${now.top - host.top}px`;
-      canvas.style.width = `${now.width}px`;
-      canvas.style.height = `${now.height}px`;
+      // Percentages keep the canvas on the SVG when the element resizes before the next paint.
+      canvas.style.left = `${((now.left - host.left) / host.width) * 100}%`;
+      canvas.style.top = `${((now.top - host.top) / host.height) * 100}%`;
+      canvas.style.width = `${(now.width / host.width) * 100}%`;
+      canvas.style.height = `${(now.height / host.height) * 100}%`;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('no 2d context');
       ctx.clearRect(0, 0, w, h);

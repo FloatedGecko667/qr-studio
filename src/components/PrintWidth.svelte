@@ -1,4 +1,5 @@
 <script lang="ts">
+  import OptionCard from './OptionCard.svelte';
   import { barsWidth, HAS_ADDON } from '../lib/barcode';
   import { renderBarcodeSvg } from '../lib/barcode/render';
   import type { BarcodeState } from '../lib/barcode/state.svelte';
@@ -45,8 +46,7 @@
   }
 </script>
 
-<section class="card stack" aria-labelledby="print-width-heading">
-  <h2 id="print-width-heading">{t('printWidth.title')}</h2>
+<OptionCard id="print-width" title={t('printWidth.title')}>
   {#if symbol && svg}
     <dl class="summary">
       <div>
@@ -107,7 +107,7 @@
   {:else}
     <p class="muted">{t('printWidth.none')}</p>
   {/if}
-</section>
+</OptionCard>
 
 <style>
   p {

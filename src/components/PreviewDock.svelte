@@ -16,6 +16,10 @@
   let thumb = $state('');
   let status = $state('');
   let count = $state(0);
+  let canSave = $state(false);
+
+  /** The preview's own save button; the dock presses it so both behave the same. */
+  const saveButton = () => anchor?.querySelector<HTMLButtonElement>('[data-shortcut="save"]');
 
   $effect(() => {
     const mq = window.matchMedia(SINGLE_COLUMN);
@@ -56,10 +60,11 @@
       svg?.style.removeProperty('visibility');
       thumb = svg?.outerHTML ?? '';
       status = (el.querySelector('.status, [role="alert"]')?.textContent ?? '').trim();
+      canSave = saveButton()?.disabled === false;
     };
     copy();
     const mo = new MutationObserver(copy);
-    mo.observe(el, { subtree: true, childList: true, characterData: true });
+    mo.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled'] });
     return () => mo.disconnect();
   });
 
@@ -69,17 +74,24 @@
 </script>
 
 {#if narrow && hidden}
-  <button type="button" class="dock" onclick={reveal}>
-    <span class="thumb code-surface" {@attach codeSurface} aria-hidden="true">
-      {#if thumb}{@html thumb}{/if}
-    </span>
-    <span class="text">
-      <span class="title">{t('section.preview')}{#if count > 1}&nbsp;×{count}{/if}</span>
-      <span class="status">{status}</span>
-    </span>
-    <span class="sr-only">{t('dock.show')}</span>
-    <svg class={['up', { flip: below }]} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l-7 7 1.4 1.4L12 8.8l5.6 5.6L19 13z" fill="currentColor" /></svg>
-  </button>
+  <div class="dock">
+    <button type="button" class="reveal" onclick={reveal}>
+      <span class="thumb code-surface" {@attach codeSurface} aria-hidden="true">
+        {#if thumb}{@html thumb}{/if}
+      </span>
+      <span class="text">
+        <span class="title">
+          {t('section.preview')}{#if count > 1}&nbsp;×{count}{/if}
+        </span>
+        <span class="status">{status}</span>
+      </span>
+      <span class="sr-only">{t('dock.show')}</span>
+      <svg class={['up', { flip: below }]} viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 6l-7 7 1.4 1.4L12 8.8l5.6 5.6L19 13z" fill="currentColor" />
+      </svg>
+    </button>
+    <button type="button" class="btn primary" disabled={!canSave} onclick={() => saveButton()?.click()}>{t('output.download')}</button>
+  </div>
 {/if}
 
 <style>
@@ -99,15 +111,29 @@
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     backdrop-filter: blur(8px);
     box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+  }
+  .reveal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
     text-align: left;
     cursor: pointer;
+  }
+  .dock .btn {
+    flex: none;
+    min-height: 44px;
   }
   .thumb {
     flex: none;
     display: grid;
     place-items: center;
     min-width: 56px;
-    max-width: 45vw;
+    max-width: 34vw;
     height: 56px;
     padding: 2px;
     border-radius: 6px;

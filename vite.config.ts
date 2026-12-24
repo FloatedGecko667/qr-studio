@@ -26,8 +26,8 @@ export default defineConfig({
         // Long-press / right-click menu of the installed app. URLs carry only the screen to open.
         shortcuts: [
           { name: 'QRコードを作る', short_name: 'QRコード', url: '/?mode=qr&tab=generate', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'バーコードを作る', short_name: 'バーコード', url: '/?mode=barcode&tab=generate', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
           { name: '2次元コードを作る', short_name: '2次元コード', url: '/?mode=datamatrix&tab=generate', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'バーコードを作る', short_name: 'バーコード', url: '/?mode=barcode&tab=generate', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
           { name: 'コードを読み取る', short_name: '読み取る', url: '/?tab=scan', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
         // Images shared from other apps (Android) open the scan tab; see public/share-target-sw.js.

@@ -65,7 +65,6 @@
     </button>
   </div>
 
-  {#if !TEMPLATE_KINDS_EXCLUDED.has(app.kind)}<TemplatePicker />{/if}
   {#if app.kind === 'image'}<ImageInput />{/if}
   {#if app.kind === 'geo'}<GeoInput />{/if}
 
@@ -146,6 +145,8 @@
     {/if}
   {/snippet}
 
+  {#if !TEMPLATE_KINDS_EXCLUDED.has(app.kind)}<TemplatePicker />{/if}
+
   <UsageMeter />
 
   {#each app.payload.errors as err (err)}
@@ -180,6 +181,18 @@
     border-color: var(--accent);
     color: var(--accent-text);
     font-weight: 600;
+  }
+  @media (pointer: coarse) {
+    .kinds {
+      gap: 8px;
+    }
+    .kinds button {
+      min-height: 44px;
+      padding-inline: 14px;
+    }
+    .group summary {
+      padding-block: 8px;
+    }
   }
   .full {
     grid-column: 1 / -1;

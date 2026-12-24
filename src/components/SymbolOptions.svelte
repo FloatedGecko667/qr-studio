@@ -1,4 +1,5 @@
 <script lang="ts">
+  import OptionCard from './OptionCard.svelte';
   import { app } from '../lib/app.svelte';
   import { ecLevelsFor, versionLabel, versionsFor, type EcLevel, type SymbolType } from '../lib/encoder';
   import { t } from '../lib/i18n/index.svelte';
@@ -23,8 +24,7 @@
   });
 </script>
 
-<section class="card stack" aria-labelledby="symbol-heading">
-  <h2 id="symbol-heading">{t('section.symbol')}</h2>
+<OptionCard id="symbol" title={t('section.symbol')}>
 
   <div class="field">
     <span class="label" id="type-label">{t('symbol.type')}</span>
@@ -123,7 +123,7 @@
   {#each warnings as w (w)}
     <p class="msg warn">{t(w)}</p>
   {/each}
-</section>
+</OptionCard>
 
 <style>
   p {

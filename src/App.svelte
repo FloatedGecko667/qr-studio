@@ -8,6 +8,7 @@
   import PreviewDock from './components/PreviewDock.svelte';
   import StyleOptions from './components/StyleOptions.svelte';
   import SymbolOptions from './components/SymbolOptions.svelte';
+  import TrustLine from './components/TrustLine.svelte';
   import Ribbon from './components/Ribbon.svelte';
   import UpdatePrompt from './components/UpdatePrompt.svelte';
   import ViewBar from './components/ViewBar.svelte';
@@ -120,10 +121,7 @@
 <Ribbon {mode} {tab} {tabs} onMode={setMode} onTab={(id) => (tab = id)} onBackup={() => (dialogs.backup = true)} />
 
 <main class={{ docked: tab === 'generate' }}>
-  <p class="trust">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z" /></svg>
-    {t('app.trust')}
-  </p>
+  <TrustLine />
   {#if mode !== 'qr' && (tab === 'generate' || tab === 'batch')}
     {#await loadBarcodeUi()}
       <p class="muted loading">…</p>
@@ -196,6 +194,7 @@
       {#key mode}
         <div class="narrow"><History
           {mode}
+          onGenerate={() => (tab = 'generate')}
           onRestore={(m) => {
             setMode(m);
             tab = 'generate';
@@ -263,20 +262,6 @@
     .capacity-slot {
       position: sticky;
     }
-  }
-  .trust {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 10px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ok);
-  }
-  .trust svg {
-    flex: none;
-    width: 16px;
-    height: 16px;
   }
   /* Simple view: two columns, no capacity table; narrower so the code stays large and close. */
   .layout.simple {

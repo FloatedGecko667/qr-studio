@@ -18,7 +18,7 @@
     [mac ? '⌘Z' : 'Ctrl+Z', t('undo.undo')],
     [mac ? '⇧⌘Z' : 'Ctrl+Y', t('undo.redo')],
     [`${alt}1–4`, t('shortcuts.tabs')],
-    [`${alt}Q / B / D`, t('shortcuts.modes')],
+    [`${alt}Q / D / B`, t('shortcuts.modes')],
     [`${alt}/`, t('shortcuts.list')],
   ]);
 </script>

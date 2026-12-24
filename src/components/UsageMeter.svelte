@@ -4,6 +4,7 @@
   import type { Meter } from '../lib/usage';
 
   const usage = $derived(app.usage);
+  const simple = $derived(app.settings.view === 'simple');
   const compression = $derived(usage?.compression);
 
   function percent(m: Meter): number {
@@ -26,27 +27,30 @@
       <span>{t('usage.chars', { n: formatNumber(usage.chars) })}</span>
       <span>{t('usage.bytes', { n: formatNumber(usage.bytes) })}</span>
     </p>
-    {#each [usage.current ? { key: 'usage.current', m: usage.current } : null, { key: 'usage.limit', m: usage.limit }] as row (row?.key)}
-      {#if row}
-        <div class="meter">
-          <div class="line">
-            <span>{t(row.key, { label: label(row.m) })}</span>
-            <span class="num {level(row.m)}">
-              {formatNumber(row.m.usedBits)} / {formatNumber(row.m.limitBits)} bit ({percent(row.m)}%)
-            </span>
+    {#if !simple}
+      {#each [usage.current ? { key: 'usage.current', m: usage.current } : null, { key: 'usage.limit', m: usage.limit }] as row (row?.key)}
+        {#if row}
+          <div class="meter">
+            <div class="line">
+              <span>{t(row.key, { label: label(row.m) })}</span>
+              <span class="num {level(row.m)}">
+                {formatNumber(row.m.usedBits)} / {formatNumber(row.m.limitBits)} bit ({percent(row.m)}%)
+              </span>
+            </div>
+            <div
+              class="track"
+              role="meter"
+              aria-label={t(row.key, { label: label(row.m) })}
+              aria-valuemin="0"
+              aria-valuemax={row.m.limitBits}
+              aria-valuenow={Math.min(row.m.usedBits, row.m.limitBits)}
+            >
+              <span class="bar {level(row.m)}" style:width={`${Math.min(100, percent(row.m))}%`}></span>
+            </div>
           </div>
-          <div
-            class="track"
-            role="meter"
-            aria-label={t(row.key, { label: label(row.m) })}
-            aria-valuemin="0"
-            aria-valuemax={row.m.limitBits}
-            aria-valuenow={Math.min(row.m.usedBits, row.m.limitBits)}>
-            <span class="bar {level(row.m)}" style:width={`${Math.min(100, percent(row.m))}%`}></span>
-          </div>
-        </div>
-      {/if}
-    {/each}
+        {/if}
+      {/each}
+    {/if}
     {#if compression}
       <p class="msg warn">
         {t('usage.compressed', {
@@ -59,8 +63,12 @@
     {#each app.payload.applied ?? [] as key (key)}
       <p class="muted">✓ {t(`optimize.${key}Applied`)}</p>
     {/each}
-    {#if usage.limit.usedBits > usage.limit.limitBits}
-      <p class="msg error">{t('usage.over', { n: formatNumber(usage.limit.usedBits - usage.limit.limitBits) })}</p>
+    {#if level(usage.limit) === 'error'}
+      <p class="msg error">
+        {simple ? t('usage.tooMuch') : t('usage.over', { n: formatNumber(usage.limit.usedBits - usage.limit.limitBits) })}
+      </p>
+    {:else if simple && level(usage.limit) === 'warn'}
+      <p class="msg warn">{t('usage.near', { percent: percent(usage.limit) })}</p>
     {/if}
   </div>
 {/if}

@@ -305,6 +305,8 @@ a.btn {
 
 .segmented {
   display: inline-flex;
+  /* Grid parents would stretch the frame past the last option. */
+  justify-self: start;
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
@@ -327,6 +329,21 @@ a.btn {
   background: var(--accent);
   color: var(--accent-text);
   font-weight: 600;
+}
+
+/* Fingers need larger targets than a mouse pointer. */
+@media (pointer: coarse) {
+  .btn,
+  .segmented button,
+  .check,
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  select {
+    min-height: 44px;
+  }
+  .btn.small {
+    min-height: 40px;
+    padding-inline: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
